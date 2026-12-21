@@ -3,7 +3,7 @@
 <head>
 <base href="../">
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Snippet | Project 23</title>
 <meta name="theme-color" content="#05030f">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -23,838 +23,672 @@
 <script src="js/core.js"></script>
 <style>
   :root {
-    --apple-ease: cubic-bezier(0.22, 1, 0.36, 1);
-    --apple-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-    --glass-surface: color-mix(in srgb, var(--card-solid) 82%, transparent);
-    --glass-elevated: color-mix(in srgb, var(--card-2) 90%, transparent);
-    --glass-border: color-mix(in srgb, var(--text) 10%, var(--line));
-    --glass-spec: inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+    --apple-ease: cubic-bezier(0.25, 1, 0.5, 1);
+    --apple-spring: cubic-bezier(0.32, 0.72, 0, 1);
+    --apple-snappy: cubic-bezier(0.2, 0.9, 0.3, 1);
+    --sn-card: var(--card);
+    --sn-elev: color-mix(in srgb, var(--card-2) 76%, var(--card-solid));
+    --sn-border: color-mix(in srgb, var(--text) 10%, var(--line));
+    --sn-rim: inset 0 1px 0 rgba(255, 255, 255, 0.11);
     --sn-text: #0a84ff;
     --sn-code: #bf5af2;
     --sn-link: #30d158;
     --sn-image: #ff375f;
     --sn-file: #ff9f0a;
   }
+  [data-theme="light"] {
+    --sn-card: rgba(255, 253, 247, 0.96);
+    --sn-elev: rgba(244, 238, 217, 0.58);
+    --sn-border: rgba(34, 31, 26, 0.085);
+    --sn-rim: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  }
 
-  main {
-    max-width: 1140px;
-    width: 100%;
-    box-sizing: border-box;
-    margin: 0 auto;
-    padding: 1.1rem 1rem 4rem;
-    overflow-x: clip;
+  html, body, body[data-page="snippet"] * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--text) 20%, transparent) transparent;
+  }
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--text) 18%, transparent);
+    border-radius: 999px; border: 2px solid transparent; background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--accent) 55%, var(--text) 20%); background-clip: padding-box; }
+  ::-webkit-scrollbar-corner { background: transparent; }
+
+  main { max-width: 1120px; width: 100%; margin: 0 auto; padding: 1.5rem 1rem 6.2rem; box-sizing: border-box; }
+
+  @keyframes snFadeUp {
+    from { opacity: 0; transform: translate3d(0, 10px, 0); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes snPopIn {
+    from { opacity: 0; transform: translate3d(0, -6px, 0) scale(0.96); }
+    to { opacity: 1; transform: none; }
   }
 
   .pagetitle {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
+    display: flex !important; flex-direction: column !important; align-items: center !important;
     justify-content: center !important;
-    text-align: center;
-    margin: 1.2rem auto 1.35rem;
-    padding: 0 1rem;
-    gap: 0.42rem;
+    text-align: center; margin: 0.55rem auto 1.45rem; padding: 0 1rem; gap: 0.4rem;
   }
-  .pagetitle h1 {
-    display: block;
-    width: 100%;
-    font-family: var(--display);
-    font-size: clamp(2.3rem, 7.5vw, 4.1rem);
-    font-weight: 800;
-    letter-spacing: 0.05em;
-    line-height: 1.06;
-    background: linear-gradient(135deg, var(--text) 25%, var(--accent) 68%, var(--accent3, var(--accent2)) 100%);
-    background-clip: text;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    text-shadow: 0 10px 30px rgba(108, 92, 231, 0.28);
-    margin: 0;
+  .sn-hero-row {
+    position: relative;
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.85rem;
   }
-  .pagetitle .badge-row-wrap {
-    display: flex;
-    justify-content: center;
-    width: 100%;
-  }
-  .pagetitle .badge-sub {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    padding: 0.3rem 0.9rem;
-    background: color-mix(in srgb, var(--accent) 15%, transparent);
-    border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+  .sn-hero-halo {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 290px;
+    height: 88px;
+    transform: translate(-50%, -50%) scale(0.6);
     border-radius: 999px;
-    font-family: var(--mono);
-    font-size: 0.74rem;
-    color: var(--accent3, var(--accent));
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    background: radial-gradient(ellipse at center, color-mix(in srgb, var(--accent) 34%, transparent) 0%, color-mix(in srgb, var(--accent2) 16%, transparent) 48%, transparent 74%);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 0;
+    animation: snHaloBloom 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.12s forwards;
   }
-  .pagetitle .badge-sub svg {
-    width: 14px;
-    height: 14px;
+  .sn-hero-icon {
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+    width: 50px; height: 50px; border-radius: 16px; flex-shrink: 0;
+    display: grid; place-items: center;
+    background: linear-gradient(145deg, var(--accent) 0%, var(--accent2) 100%);
+    color: var(--on-accent, #fff);
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.45),
+      0 12px 28px -8px color-mix(in srgb, var(--accent) 60%, transparent),
+      0 2px 8px rgba(0, 0, 0, 0.24);
+    animation: snIconPop 0.72s cubic-bezier(0.22, 1.38, 0.36, 1) 0.04s both;
+    transition: transform 0.3s cubic-bezier(0.22, 1.38, 0.36, 1), box-shadow 0.28s ease;
   }
-  .pagetitle p {
-    margin: 0.15rem auto 0;
-    color: var(--muted);
-    font-size: clamp(0.92rem, 1.8vw, 1.03rem);
-    max-width: 580px;
-    line-height: 1.5;
+  .sn-hero-icon::after {
+    content: "";
+    position: absolute;
+    inset: -35% -70%;
+    background: linear-gradient(108deg, transparent 34%, rgba(255, 255, 255, 0.62) 50%, transparent 66%);
+    transform: translateX(-130%);
+    animation: snSheenSweep 0.82s cubic-bezier(0.25, 1, 0.5, 1) 0.46s forwards;
+    pointer-events: none;
+  }
+  .sn-hero-icon:hover { transform: scale(1.08) rotate(-4deg); }
+  .sn-hero-icon svg { width: 25px; height: 25px; position: relative; z-index: 1; }
+  .sn-hero-icon svg path, .sn-hero-icon svg rect {
+    stroke-dasharray: 84;
+    stroke-dashoffset: 84;
+    animation: snSvgDraw 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.24s forwards;
   }
 
-  .sn-shell {
-    display: flex;
+  .sn-title-wrap {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
     flex-direction: column;
-    gap: 1.25rem;
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-    box-sizing: border-box;
+    align-items: flex-start;
   }
+  .pagetitle h1.sn-hero-title {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    font-family: var(--display);
+    font-size: clamp(2.25rem, 5.5vw, 3.25rem);
+    font-weight: 800;
+    letter-spacing: 0.015em;
+    line-height: 1.04;
+    margin: 0;
+    padding: 0.04em 0.02em;
+    cursor: default;
+  }
+  .sn-letter-slot {
+    display: inline-block;
+    overflow: hidden;
+    padding: 0.14em 0.015em 0.08em;
+    margin: -0.14em 0 -0.08em;
+    transition: transform 0.32s cubic-bezier(0.22, 1.45, 0.36, 1), filter 0.24s ease;
+    will-change: transform;
+  }
+  .sn-letter-space {
+    display: inline-block;
+    width: 0.26em;
+  }
+  .sn-letter-slot.is-hot {
+    transform: translateY(-8px) scale(1.13) rotateZ(var(--tilt, -3deg));
+    filter: drop-shadow(0 8px 14px color-mix(in srgb, var(--accent) 55%, transparent));
+  }
+  .sn-letter-slot.is-near {
+    transform: translateY(-4px) scale(1.055) rotateZ(var(--tilt, 1.2deg));
+    filter: drop-shadow(0 4px 8px color-mix(in srgb, var(--accent) 30%, transparent));
+  }
+  .sn-letter-slot.is-far {
+    transform: translateY(-1.5px) scale(1.015);
+  }
+  .sn-hero-row.is-title-hovered .sn-hero-icon {
+    transform: scale(1.07) rotate(-5deg);
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.52),
+      0 14px 32px -6px color-mix(in srgb, var(--accent) 72%, transparent),
+      0 2px 8px rgba(0, 0, 0, 0.26);
+  }
+  .sn-hero-row.is-title-hovered .sn-hero-halo {
+    opacity: 0.62 !important;
+    transform: translate(calc(-50% + var(--halo-dx, 0px)), -50%) scale(1.14) !important;
+    transition: transform 0.22s ease-out, opacity 0.25s ease;
+  }
+  .sn-letter {
+    position: relative;
+    display: inline-block;
+    transform-origin: center 85%;
+    background: linear-gradient(130deg, var(--text) 6%, color-mix(in srgb, var(--accent) 82%, var(--text)) 50%, var(--accent2) 96%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    opacity: 0;
+    transform: translateY(118%) rotateZ(9deg) scaleY(1.26) scaleX(0.84);
+    animation: snLetterKinetic 0.68s cubic-bezier(0.2, 1.34, 0.36, 1) calc(var(--i, 0) * 48ms + 80ms) forwards;
+  }
+  .sn-letter::after {
+    content: attr(data-ch);
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(108deg, transparent 22%, rgba(255, 255, 255, 0.96) 46%, color-mix(in srgb, var(--accent) 92%, #fff) 54%, transparent 74%);
+    background-size: 280% 100%;
+    background-position: 130% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    opacity: 0;
+    pointer-events: none;
+    animation: snLetterGlint 0.78s cubic-bezier(0.25, 1, 0.5, 1) calc(var(--i, 0) * 36ms + 440ms) forwards;
+  }
+  [data-theme="light"] .sn-letter {
+    background: linear-gradient(130deg, var(--text) 6%, var(--accent) 54%, var(--accent2) 96%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .sn-title-underline {
+    position: relative;
+    height: 3px;
+    width: 100%;
+    margin-top: 2px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent) 0%, var(--accent2) 68%, transparent 100%);
+    transform-origin: left center;
+    transform: scaleX(0);
+    opacity: 0;
+    animation: snUnderlineIn 0.64s cubic-bezier(0.22, 1, 0.36, 1) 0.42s forwards;
+    transition: filter 0.25s ease, height 0.22s ease;
+  }
+  .sn-hero-row.is-title-hovered .sn-title-underline {
+    background: radial-gradient(circle at var(--mx, 50%) 50%, #fff 0%, var(--accent) 28%, var(--accent2) 72%, transparent 100%);
+    filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 70%, transparent));
+  }
+
+  @keyframes snHaloBloom {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.55); }
+    45% { opacity: 0.65; transform: translate(-50%, -50%) scale(1.06); }
+    100% { opacity: 0.28; transform: translate(-50%, -50%) scale(1); }
+  }
+  @keyframes snIconPop {
+    0% { opacity: 0; transform: scale(0.35) rotate(-22deg) translateY(14px); }
+    58% { opacity: 1; transform: scale(1.09) rotate(4deg) translateY(-2px); }
+    100% { opacity: 1; transform: scale(1) rotate(0deg) translateY(0); }
+  }
+  @keyframes snSvgDraw {
+    to { stroke-dashoffset: 0; }
+  }
+  @keyframes snSheenSweep {
+    from { transform: translateX(-130%); }
+    to { transform: translateX(140%); }
+  }
+  @keyframes snLetterKinetic {
+    0% { opacity: 0; transform: translateY(118%) rotateZ(9deg) scaleY(1.26) scaleX(0.84); }
+    62% { opacity: 1; transform: translateY(-8%) rotateZ(-1.8deg) scaleY(0.95) scaleX(1.03); }
+    100% { opacity: 1; transform: translateY(0) rotateZ(0deg) scaleY(1) scaleX(1); }
+  }
+  @keyframes snLetterGlint {
+    0% { opacity: 0; background-position: 130% 0; }
+    18% { opacity: 0.95; }
+    82% { opacity: 0.9; }
+    100% { opacity: 0; background-position: -90% 0; }
+  }
+  @keyframes snUnderlineIn {
+    0% { transform: scaleX(0); opacity: 0; }
+    100% { transform: scaleX(1); opacity: 0.92; }
+  }
+
+  @media (max-width: 520px) {
+    .pagetitle { margin: 0.35rem auto 1.05rem; gap: 0.35rem; }
+    .sn-hero-row { gap: 0.62rem; }
+    .sn-hero-icon { width: 38px; height: 38px; border-radius: 11px; }
+    .sn-hero-icon svg { width: 20px; height: 20px; }
+    .pagetitle h1.sn-hero-title { font-size: clamp(1.65rem, 7.2vw, 2.25rem); white-space: nowrap; }
+  }
+
+  .sn-shell { display: flex; flex-direction: column; gap: 1.05rem; width: 100%; min-width: 0; }
 
   .apple-panel {
     position: relative;
-    background:
-      radial-gradient(120% 130% at 100% 0%, color-mix(in srgb, var(--accent) 12%, transparent) 0%, transparent 58%),
-      var(--glass-surface);
-    backdrop-filter: blur(28px) saturate(180%);
-    -webkit-backdrop-filter: blur(28px) saturate(180%);
-    border: 1px solid var(--glass-border);
-    box-shadow: var(--glass-spec), 0 20px 44px -16px rgba(0, 0, 0, 0.4);
+    background: var(--sn-card);
+    border: 1px solid var(--sn-border);
+    box-shadow: var(--sn-rim), 0 2px 6px rgba(0, 0, 0, 0.05), 0 12px 28px -16px rgba(0, 0, 0, 0.3);
     border-radius: 26px;
-    padding: clamp(1.1rem, 2.5vw, 1.55rem);
-    display: flex;
-    flex-direction: column;
-    gap: 1.1rem;
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-    box-sizing: border-box;
-    overflow: hidden;
+    padding: clamp(1rem, 2.2vw, 1.4rem);
+    display: flex; flex-direction: column; gap: 0.95rem;
+    animation: snFadeUp 0.38s var(--apple-spring) both;
+    min-width: 0; box-sizing: border-box;
+  }
+  :is([data-theme="space"], [data-theme="aurora"], [data-theme="sunset"]) .apple-panel {
+    background: color-mix(in srgb, var(--card-solid) 86%, transparent);
+  }
+  [data-theme="light"] .apple-panel {
+    box-shadow: var(--sn-rim), 0 2px 5px rgba(48, 38, 20, 0.04), 0 10px 24px -12px rgba(48, 38, 20, 0.09);
   }
 
-  .sn-vault-panel {
-    min-height: 360px;
+  .sn-capture {
+    background: var(--sn-elev);
+    border: 1.5px solid var(--sn-border);
+    border-radius: 20px;
+    padding: 0.72rem 0.85rem;
+    display: flex; flex-direction: column; gap: 0.55rem;
+    box-shadow: var(--sn-rim);
+    transition: border-color 0.2s var(--apple-ease), box-shadow 0.2s var(--apple-ease), background-color 0.2s;
+  }
+  .sn-capture:focus-within {
+    border-color: color-mix(in srgb, var(--accent) 58%, var(--sn-border));
+    box-shadow: var(--sn-rim), 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
+  }
+  .sn-capture.dragover {
+    border-color: var(--accent); border-style: dashed;
+    background: color-mix(in srgb, var(--accent) 10%, var(--sn-elev));
   }
 
-  .sn-controls-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.65rem;
-    padding-bottom: 0.95rem;
-    border-bottom: 1px solid var(--line);
-    flex-wrap: wrap;
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-    box-sizing: border-box;
+  .sn-cap-top {
+    display: flex; align-items: flex-start; gap: 0.55rem; min-width: 0;
+  }
+  .sn-cap-input {
+    flex: 1 1 0; min-width: 0; min-height: 36px; max-height: 220px;
+    border: 0 !important; background: transparent !important; box-shadow: none !important;
+    padding: 0.42rem 0.2rem !important; font-family: var(--body); font-size: 0.92rem; line-height: 1.48;
+    color: var(--text); resize: none; overflow-y: auto;
+  }
+  .sn-cap-input:focus { outline: none; }
+  .sn-cap-input.mono { font-family: var(--mono); font-size: 0.83rem; }
+
+  .sn-cap-quick-acts {
+    display: inline-flex; align-items: center; gap: 0.35rem; flex: none; padding-top: 1px;
   }
 
-  .sn-pills {
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-    overflow-x: auto;
-    scrollbar-width: none;
-    width: 100%;
-    max-width: 100%;
-    padding: 0.1rem 0.35rem 0.1rem 0;
-    flex: 1 1 340px;
-    min-width: 0;
-    box-sizing: border-box;
-    -webkit-mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 16px), transparent 100%);
-    mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 16px), transparent 100%);
+  .sn-cap-extra {
+    display: grid; grid-template-rows: 0fr; opacity: 0;
+    transition: grid-template-rows 0.26s var(--apple-spring), opacity 0.2s var(--apple-ease);
   }
-  .sn-pills::-webkit-scrollbar {
-    display: none;
+  .sn-capture.is-open .sn-cap-extra { grid-template-rows: 1fr; opacity: 1; }
+  .sn-cap-extra-in { overflow: hidden; min-height: 0; display: flex; flex-direction: column; gap: 0.58rem; }
+
+  .sn-cap-meta-row {
+    display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;
+    padding-top: 0.5rem; border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
+  }
+  .sn-mini-inp {
+    flex: 1 1 150px; min-width: 0; height: 34px; padding: 0 0.72rem;
+    border-radius: 11px; border: 1px solid var(--sn-border);
+    background: var(--card-solid); color: var(--text); font-size: 0.8rem; font-weight: 500;
+    transition: border-color 0.16s;
+  }
+  .sn-mini-inp:focus { outline: none; border-color: var(--accent); }
+
+  .sn-seg {
+    display: inline-flex; align-items: center; padding: 2px; border-radius: 999px;
+    background: var(--card-solid); border: 1px solid var(--sn-border); gap: 2px; flex: none;
+  }
+  .sn-seg-btn {
+    height: 28px; padding: 0 0.64rem; border-radius: 999px; border: 0;
+    background: transparent; color: var(--muted); font-size: 0.72rem; font-weight: 700;
+    cursor: pointer; white-space: nowrap; transition: background-color 0.15s, color 0.15s;
+  }
+  .sn-seg-btn:hover { color: var(--text); transform: none; }
+  .sn-seg-btn.active {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: var(--on-accent, #fff);
   }
 
-  .sn-filter-pill {
-    flex: none;
-    border: 1px solid var(--line);
-    background: var(--glass-elevated);
-    color: var(--muted);
-    font-size: 0.8rem;
-    font-weight: 600;
-    padding: 0.36rem 0.8rem;
-    min-height: 36px;
-    border-radius: 999px;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.34rem;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: background 0.18s, color 0.18s, border-color 0.18s;
+  .sn-cap-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;
   }
-  .sn-filter-pill:hover {
-    color: var(--text);
-    border-color: var(--accent);
-  }
-  .sn-filter-pill[aria-pressed="true"] {
-    background: linear-gradient(120deg, var(--accent), var(--accent2));
-    color: var(--on-accent);
-    border-color: transparent;
-    box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 28%, transparent);
-  }
-  .sn-filter-pill .cnt {
-    font-size: 0.69rem;
-    padding: 0.02rem 0.38rem;
-    border-radius: 999px;
-    background: rgba(0, 0, 0, 0.18);
-    color: inherit;
-    font-variant-numeric: tabular-nums;
+  .sn-cap-hint { font-size: 0.73rem; color: var(--muted); display: inline-flex; align-items: center; gap: 0.35rem; }
+  .sn-cap-hint kbd {
+    font-family: var(--mono); font-size: 0.68rem; padding: 0.08rem 0.34rem; border-radius: 6px;
+    background: var(--card-solid); border: 1px solid var(--sn-border); color: var(--text);
   }
 
-  .sn-search-right {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    flex: 1 1 240px;
-    min-width: 0;
-    max-width: 100%;
-    box-sizing: border-box;
+  .sn-staged-list { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+  .sn-staged-list:empty { display: none; }
+  .sn-staged-chip {
+    display: inline-flex; align-items: center; gap: 0.45rem;
+    padding: 0.28rem 0.52rem 0.28rem 0.34rem; border-radius: 12px;
+    background: var(--card-solid); border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--sn-border));
+    font-size: 0.77rem; font-weight: 600; color: var(--text);
+    animation: snPopIn 0.18s var(--apple-spring);
   }
-  .sn-search-box {
-    flex: 1 1 0%;
-    min-width: 0;
-    max-width: 100%;
-    box-sizing: border-box;
-    height: 38px;
-    background: var(--glass-elevated);
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    padding: 0 0.8rem;
-    display: flex;
-    align-items: center;
-    gap: 0.42rem;
-    transition: border-color 0.2s;
+  .sn-staged-chip img { width: 30px; height: 30px; border-radius: 7px; object-fit: cover; display: block; }
+  .sn-staged-chip .chip-ic {
+    width: 30px; height: 30px; border-radius: 7px;
+    background: color-mix(in srgb, var(--sn-file) 18%, var(--card-2));
+    color: var(--sn-file); display: grid; place-items: center;
   }
-  .sn-search-box:focus-within {
-    border-color: var(--accent);
+  .sn-staged-chip .chip-ic svg { width: 15px; height: 15px; }
+  .sn-staged-chip .chip-meta { display: flex; flex-direction: column; max-width: 165px; }
+  .sn-staged-chip .chip-meta b { font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sn-staged-chip .chip-meta span { font-family: var(--mono); font-size: 0.63rem; color: var(--muted); }
+  .sn-staged-rm {
+    width: 22px; height: 22px; min-height: 22px; padding: 0; border-radius: 50%; border: 0;
+    background: color-mix(in srgb, var(--text) 10%, transparent); color: var(--text);
+    font-size: 0.72rem; display: grid; place-items: center; cursor: pointer;
   }
-  .sn-search-box svg {
-    width: 14px;
-    height: 14px;
-    color: var(--muted);
-    flex: none;
-  }
-  .sn-search-box input {
-    flex: 1 1 0%;
-    width: 100%;
-    min-width: 0;
-    border: 0 !important;
-    background: transparent !important;
-    box-shadow: none !important;
-    padding: 0 !important;
-    font-size: 0.81rem;
-    color: var(--text);
-  }
-  #clearSnippetsBtn {
-    flex: 0 0 auto;
-  }
-  .sn-search-box input:focus {
-    outline: none;
-  }
+  .sn-staged-rm:hover { background: #ff453a; color: #fff; transform: none; }
 
   .sn-btn {
-    height: 38px;
-    min-height: 38px;
-    padding: 0 0.9rem;
-    border-radius: 12px;
-    font-size: 0.81rem;
-    font-weight: 600;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    background: var(--card-solid);
-    border: 1px solid var(--line);
-    color: var(--text);
-    cursor: pointer;
-    white-space: nowrap;
-    transition: transform 0.15s var(--apple-ease), border-color 0.2s, background 0.2s;
+    height: 36px; min-height: 36px; padding: 0 0.85rem; border-radius: 999px;
+    font-size: 0.79rem; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 0.36rem;
+    background: var(--card-solid); border: 1px solid var(--sn-border); color: var(--text);
+    cursor: pointer; white-space: nowrap; flex: none;
+    transition: transform 0.14s var(--apple-snappy), border-color 0.16s, background-color 0.16s, filter 0.16s;
   }
-  .sn-btn:hover {
-    border-color: var(--accent);
-    transform: translateY(-1px);
-  }
+  .sn-btn:hover { border-color: color-mix(in srgb, var(--accent) 48%, var(--sn-border)); transform: translate3d(0, -1px, 0); }
+  .sn-btn:active { transform: scale(0.95); }
+  .sn-btn.ic-only { width: 36px; padding: 0; }
   .sn-btn.primary {
-    background: linear-gradient(120deg, var(--accent), var(--accent2));
-    color: var(--on-accent);
-    border-color: transparent;
-    font-weight: 700;
-    box-shadow: var(--glow);
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: var(--on-accent, #fff); border-color: transparent; font-weight: 700;
+    box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--accent) 46%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.24);
   }
-  .sn-btn.danger-red {
-    background: color-mix(in srgb, #ff3b30 14%, var(--glass-elevated));
-    border-color: color-mix(in srgb, #ff3b30 45%, var(--line));
-    color: #ff453a;
-    font-weight: 700;
+  .sn-btn.primary:hover { filter: brightness(1.06); }
+  .sn-btn.danger {
+    color: #ff453a; border-color: color-mix(in srgb, #ff453a 35%, var(--sn-border));
+    background: color-mix(in srgb, #ff453a 10%, var(--card-solid));
   }
-  .sn-btn.danger-red:hover {
-    background: #ff3b30;
-    border-color: #ff3b30;
-    color: #ffffff;
+  .sn-btn.danger:hover { background: #ff453a; color: #fff; border-color: #ff453a; }
+  .sn-btn svg { width: 15px; height: 15px; flex: none; }
+
+  .sn-controls-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
+    flex-wrap: wrap; padding-bottom: 0.75rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
   }
-  .sn-btn svg {
-    width: 15px;
-    height: 15px;
-    flex: none;
+  .sn-pills {
+    display: flex; align-items: center; gap: 0.32rem; overflow-x: auto;
+    -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    flex: 1 1 260px; min-width: 0; padding: 0.1rem 0;
   }
+  .sn-pills::-webkit-scrollbar { display: none; }
+  .sn-pill {
+    flex: none; border: 1px solid var(--sn-border); background: var(--sn-elev); color: var(--muted);
+    font-size: 0.77rem; font-weight: 600; padding: 0.3rem 0.74rem; min-height: 33px; border-radius: 999px;
+    display: inline-flex; align-items: center; gap: 0.3rem; cursor: pointer; white-space: nowrap;
+    transition: background-color 0.16s, color 0.16s, border-color 0.16s, transform 0.14s var(--apple-snappy);
+  }
+  .sn-pill:hover { color: var(--text); border-color: color-mix(in srgb, var(--accent) 45%, var(--sn-border)); transform: none; }
+  .sn-pill:active { transform: scale(0.95); }
+  .sn-pill[aria-pressed="true"] {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: var(--on-accent, #fff); border-color: transparent;
+  }
+  .sn-pill .cnt {
+    font-family: var(--mono); font-size: 0.66rem; padding: 0.02rem 0.34rem; border-radius: 999px;
+    background: rgba(0, 0, 0, 0.16); color: inherit;
+  }
+  [data-theme="light"] .sn-pill:not([aria-pressed="true"]) .cnt { background: rgba(0, 0, 0, 0.07); }
+
+  .sn-toolbar-right {
+    display: flex; align-items: center; gap: 0.42rem; flex: 0 1 auto; min-width: 0;
+  }
+  .sn-search-box {
+    height: 36px; width: 205px; flex: 1 1 150px; min-width: 0;
+    background: var(--sn-elev); border: 1px solid var(--sn-border);
+    border-radius: 999px; padding: 0 0.74rem; display: flex; align-items: center; gap: 0.4rem;
+    transition: border-color 0.18s;
+  }
+  .sn-search-box:focus-within { border-color: color-mix(in srgb, var(--accent) 52%, var(--sn-border)); }
+  .sn-search-box svg { width: 14px; height: 14px; color: var(--muted); flex: none; }
+  .sn-search-box input {
+    flex: 1; min-width: 0; border: 0 !important; background: transparent !important;
+    box-shadow: none !important; padding: 0 !important; font-size: 0.81rem; color: var(--text);
+  }
+  .sn-search-box input:focus { outline: none; }
+
+  .sn-tag-bar {
+    display: flex; align-items: center; gap: 0.34rem; overflow-x: auto; scrollbar-width: none;
+    padding: 0.05rem 0;
+  }
+  .sn-tag-bar[hidden] { display: none !important; }
+  .sn-tag-bar::-webkit-scrollbar { display: none; }
+  .sn-tag-chip {
+    flex: none; height: 26px; padding: 0 0.6rem; border-radius: 999px;
+    border: 1px solid var(--sn-border); background: var(--card-solid); color: var(--muted);
+    font-family: var(--mono); font-size: 0.7rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+    transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+  }
+  .sn-tag-chip:hover { color: var(--text); border-color: var(--accent); transform: none; }
+  .sn-tag-chip.active {
+    background: color-mix(in srgb, var(--accent) 18%, var(--card-solid));
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--sn-border));
+    color: var(--accent);
+  }
+
+  .sn-pop {
+    position: fixed; z-index: 10060; border-radius: 18px;
+    background: var(--card-solid); border: 1px solid var(--sn-border);
+    box-shadow: 0 22px 54px -12px rgba(0, 0, 0, 0.5), var(--sn-rim);
+    padding: 0.34rem; min-width: 190px; display: flex; flex-direction: column; gap: 2px;
+    animation: snPopIn 0.18s var(--apple-spring); user-select: none;
+  }
+  .sn-pop-opt {
+    width: 100%; padding: 0.48rem 0.68rem; border-radius: 11px; border: 0; background: transparent;
+    color: var(--text); font-size: 0.8rem; font-weight: 600; display: flex; align-items: center; justify-content: space-between;
+    cursor: pointer; text-align: left; transition: background-color 0.14s;
+  }
+  .sn-pop-opt:hover { background: color-mix(in srgb, var(--accent) 14%, transparent); transform: none; }
+  .sn-pop-opt.active { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); font-weight: 700; }
+  .sn-pop-opt svg { width: 14px; height: 14px; color: var(--accent); flex: none; }
 
   .sn-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
-    gap: 1rem;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 0.9rem;
+    align-items: stretch;
   }
-
   .sn-card {
-    background: var(--glass-elevated);
-    border: 1.5px solid var(--line);
-    border-radius: 20px;
-    padding: 0.95rem 1rem;
-    box-shadow: 0 10px 26px -10px rgba(0, 0, 0, 0.3);
-    display: flex;
-    flex-direction: column;
-    gap: 0.68rem;
-    transition: transform 0.2s var(--apple-ease), border-color 0.2s, box-shadow 0.2s;
-    position: relative;
-    overflow: hidden;
+    background: var(--sn-elev); border: 1px solid var(--sn-border);
+    border-radius: 20px; padding: 0.95rem 1rem;
+    box-shadow: var(--sn-rim);
+    display: flex; flex-direction: column; gap: 0.62rem;
+    transition: transform 0.2s var(--apple-spring), border-color 0.18s;
+    position: relative; min-width: 0;
   }
   .sn-card:hover {
-    transform: translateY(-2px);
-    border-color: color-mix(in srgb, var(--accent) 52%, var(--line));
-    box-shadow: 0 16px 32px -10px rgba(0, 0, 0, 0.4);
+    transform: translate3d(0, -2px, 0);
+    border-color: color-mix(in srgb, var(--accent) 44%, var(--sn-border));
   }
   .sn-card.pinned {
-    border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
-    background:
-      radial-gradient(110% 100% at 100% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 60%),
-      var(--glass-elevated);
+    border-color: color-mix(in srgb, var(--accent) 48%, var(--sn-border));
+    background: color-mix(in srgb, var(--accent) 6.5%, var(--sn-elev));
   }
 
-  .sn-card-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-  }
-  .sn-badge-group {
-    display: flex;
-    align-items: center;
-    gap: 0.42rem;
-    min-width: 0;
-  }
+  .sn-card-head { display: flex; align-items: center; justify-content: space-between; gap: 0.45rem; }
+  .sn-badge-group { display: flex; align-items: center; gap: 0.4rem; min-width: 0; }
   .sn-kind-badge {
-    padding: 0.16rem 0.54rem;
-    border-radius: 999px;
-    font-family: var(--mono);
-    font-size: 0.64rem;
-    font-weight: 800;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    flex: none;
+    padding: 0.14rem 0.5rem; border-radius: 999px;
+    font-family: var(--mono); font-size: 0.63rem; font-weight: 800;
+    letter-spacing: 0.04em; text-transform: uppercase; flex: none;
   }
-  .sn-kind-badge.text { background: color-mix(in srgb, var(--sn-text) 18%, transparent); color: var(--sn-text); }
-  .sn-kind-badge.code { background: color-mix(in srgb, var(--sn-code) 18%, transparent); color: var(--sn-code); }
-  .sn-kind-badge.link { background: color-mix(in srgb, var(--sn-link) 18%, transparent); color: var(--sn-link); }
-  .sn-kind-badge.image { background: color-mix(in srgb, var(--sn-image) 18%, transparent); color: var(--sn-image); }
-  .sn-kind-badge.file { background: color-mix(in srgb, var(--sn-file) 18%, transparent); color: var(--sn-file); }
+  .sn-kind-badge.text { background: color-mix(in srgb, var(--sn-text) 16%, transparent); color: var(--sn-text); }
+  .sn-kind-badge.code { background: color-mix(in srgb, var(--sn-code) 16%, transparent); color: var(--sn-code); }
+  .sn-kind-badge.link { background: color-mix(in srgb, var(--sn-link) 16%, transparent); color: var(--sn-link); }
+  .sn-kind-badge.image { background: color-mix(in srgb, var(--sn-image) 16%, transparent); color: var(--sn-image); }
+  .sn-kind-badge.file { background: color-mix(in srgb, var(--sn-file) 16%, transparent); color: var(--sn-file); }
+  .sn-time { font-family: var(--mono); font-size: 0.66rem; color: var(--muted); white-space: nowrap; }
 
-  .sn-time {
-    font-family: var(--mono);
-    font-size: 0.67rem;
-    color: var(--muted);
-    white-space: nowrap;
-  }
-
-  .sn-head-actions {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.24rem;
-  }
+  .sn-head-actions { display: inline-flex; align-items: center; gap: 0.16rem; flex: none; }
   .sn-icon-btn {
-    width: 29px;
-    height: 29px;
-    min-width: 29px;
-    min-height: 29px;
-    padding: 0;
-    border-radius: 8px;
-    background: var(--card-solid);
-    border: 1px solid var(--line);
-    color: var(--muted);
-    display: grid;
-    place-items: center;
-    cursor: pointer;
-    transition: color 0.16s, border-color 0.16s, background 0.16s;
+    width: 28px; height: 28px; min-width: 28px; min-height: 28px; padding: 0; border-radius: 8px;
+    background: transparent; border: 1px solid transparent; color: var(--muted);
+    display: grid; place-items: center; cursor: pointer;
+    transition: background-color 0.14s, color 0.14s, transform 0.14s var(--apple-snappy);
   }
-  .sn-icon-btn:hover {
-    color: var(--text);
-    border-color: var(--accent);
-    transform: none;
-  }
-  .sn-icon-btn.pin.active {
-    color: var(--accent);
-    background: color-mix(in srgb, var(--accent) 18%, var(--card-solid));
-    border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
-  }
-  .sn-icon-btn.del:hover {
-    color: #ff453a;
-    border-color: rgba(255, 69, 58, 0.45);
-  }
-  .sn-icon-btn svg {
-    width: 13.5px;
-    height: 13.5px;
-  }
+  .sn-icon-btn:hover { background: color-mix(in srgb, var(--text) 8%, transparent); color: var(--text); transform: none; }
+  .sn-icon-btn:active { transform: scale(0.9); }
+  .sn-icon-btn.pin.active { color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); }
+  .sn-icon-btn.del:hover { color: #ff453a; background: rgba(255, 69, 58, 0.12); }
+  .sn-icon-btn svg { width: 13.5px; height: 13.5px; }
 
   .sn-card-title {
-    font-family: var(--display);
-    font-size: 0.96rem;
-    font-weight: 700;
-    margin: 0;
-    color: var(--text);
-    line-height: 1.25;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    font-family: var(--display); font-size: 0.98rem; font-weight: 800; letter-spacing: -0.012em;
+    margin: 0; color: var(--text); line-height: 1.25;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+
+  .sn-card-tags { display: flex; align-items: center; gap: 0.28rem; flex-wrap: wrap; }
+  .sn-mini-tag {
+    font-family: var(--mono); font-size: 0.64rem; font-weight: 700;
+    padding: 0.08rem 0.44rem; border-radius: 999px;
+    background: color-mix(in srgb, var(--accent) 12%, var(--card-solid));
+    color: var(--accent); cursor: pointer; border: 0;
   }
 
   .sn-preview-box {
-    background: var(--card-solid);
-    border: 1px solid var(--line);
-    border-radius: 13px;
-    padding: 0.68rem 0.78rem;
-    font-size: 0.83rem;
-    line-height: 1.5;
-    color: var(--text);
-    max-height: 145px;
-    overflow-y: auto;
-    word-break: break-word;
-    white-space: pre-wrap;
-    flex: 1;
+    background: color-mix(in srgb, var(--card-solid) 82%, transparent);
+    border: 1px solid color-mix(in srgb, var(--text) 7%, transparent);
+    border-radius: 13px; padding: 0.66rem 0.78rem;
+    font-size: 0.83rem; line-height: 1.5; color: var(--text);
+    max-height: 136px; overflow-y: auto; word-break: break-word; white-space: pre-wrap;
+    flex: 1; cursor: pointer; position: relative;
+    transition: border-color 0.16s;
   }
+  .sn-preview-box:hover { border-color: color-mix(in srgb, var(--accent) 36%, var(--sn-border)); }
   .sn-preview-box.code {
-    font-family: "Space Mono", monospace;
-    font-size: 0.76rem;
-    background: color-mix(in srgb, var(--bg) 75%, var(--card-solid));
+    font-family: var(--mono); font-size: 0.75rem;
+    background: color-mix(in srgb, var(--bg) 72%, var(--card-solid));
   }
+  .sn-preview-box.link { display: flex; align-items: center; gap: 0.5rem; white-space: normal; }
   .sn-preview-box.link a {
-    color: var(--accent3, var(--accent));
-    font-weight: 600;
-    text-decoration: underline;
-    word-break: break-all;
+    color: var(--accent); font-weight: 600; text-decoration: none; word-break: break-all;
+  }
+  .sn-preview-box.link a:hover { text-decoration: underline; }
+
+  .sn-color-swatch {
+    display: inline-flex; align-items: center; gap: 0.42rem; margin-bottom: 0.35rem;
+    padding: 0.2rem 0.55rem 0.2rem 0.28rem; border-radius: 999px;
+    background: var(--card-solid); border: 1px solid var(--sn-border);
+    font-family: var(--mono); font-size: 0.7rem; font-weight: 700;
+  }
+  .sn-color-dot {
+    width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.25);
+    display: inline-block;
   }
 
   .sn-img-wrap {
-    width: 100%;
-    height: 162px;
-    border-radius: 13px;
-    overflow: hidden;
-    background: color-mix(in srgb, var(--bg) 70%, var(--card-solid));
-    border: 1px solid var(--line);
-    display: grid;
-    place-items: center;
-    cursor: zoom-in;
-    position: relative;
+    width: 100%; height: 158px; border-radius: 13px; overflow: hidden;
+    background: color-mix(in srgb, var(--bg) 68%, var(--card-solid));
+    border: 1px solid color-mix(in srgb, var(--text) 7%, transparent);
+    display: grid; place-items: center; cursor: zoom-in;
   }
   .sn-img-wrap img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    display: block;
-    transition: transform 0.28s var(--apple-ease);
+    width: 100%; height: 100%; object-fit: contain; display: block;
+    transition: transform 0.26s var(--apple-spring);
   }
-  .sn-img-wrap:hover img {
-    transform: scale(1.03);
-  }
+  .sn-img-wrap:hover img { transform: scale(1.03); }
 
   .sn-file-box {
-    background: var(--card-solid);
-    border: 1px solid var(--line);
-    border-radius: 13px;
-    padding: 0.75rem 0.82rem;
-    display: flex;
-    align-items: center;
-    gap: 0.72rem;
-    flex: 1;
+    background: color-mix(in srgb, var(--card-solid) 82%, transparent);
+    border: 1px solid color-mix(in srgb, var(--text) 7%, transparent);
+    border-radius: 13px; padding: 0.72rem 0.8rem;
+    display: flex; align-items: center; gap: 0.7rem; flex: 1;
   }
   .sn-file-ic {
-    width: 40px;
-    height: 40px;
-    border-radius: 11px;
+    width: 38px; height: 38px; border-radius: 11px;
     background: color-mix(in srgb, var(--sn-file) 18%, var(--card-2));
-    color: var(--sn-file);
-    display: grid;
-    place-items: center;
-    flex: none;
+    color: var(--sn-file); display: grid; place-items: center; flex: none;
   }
-  .sn-file-ic svg {
-    width: 20px;
-    height: 20px;
-  }
-  .sn-file-meta {
-    min-width: 0;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 0.12rem;
-  }
-  .sn-file-meta b {
-    font-size: 0.85rem;
-    color: var(--text);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .sn-file-meta span {
-    font-family: var(--mono);
-    font-size: 0.69rem;
-    color: var(--muted);
-  }
+  .sn-file-ic svg { width: 19px; height: 19px; }
+  .sn-file-meta { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 0.1rem; }
+  .sn-file-meta b { font-size: 0.84rem; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sn-file-meta span { font-family: var(--mono); font-size: 0.68rem; color: var(--muted); }
 
   .sn-card-foot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.45rem;
-    margin-top: auto;
-    padding-top: 0.12rem;
+    display: flex; align-items: center; justify-content: space-between; gap: 0.42rem;
+    margin-top: auto; padding-top: 0.12rem;
   }
   .sn-meta-sub {
-    font-family: var(--mono);
-    font-size: 0.67rem;
-    color: var(--muted);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    font-family: var(--mono); font-size: 0.67rem; color: var(--muted);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0;
   }
-  .sn-foot-btns {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    margin-left: auto;
-  }
+  .sn-foot-btns { display: inline-flex; align-items: center; gap: 0.32rem; flex: none; }
   .sn-act-btn {
-    min-height: 32px;
-    padding: 0.26rem 0.72rem;
-    border-radius: 10px;
-    font-size: 0.76rem;
-    font-weight: 700;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.32rem;
-    border: 1px solid var(--line);
-    background: var(--card-solid);
-    color: var(--text);
-    cursor: pointer;
-    text-decoration: none;
-    white-space: nowrap;
-    transition: all 0.16s var(--apple-ease);
+    height: 31px; min-height: 31px; padding: 0 0.72rem; border-radius: 999px;
+    font-size: 0.75rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem;
+    border: 1px solid var(--sn-border); background: var(--card-solid); color: var(--text);
+    cursor: pointer; text-decoration: none; white-space: nowrap; flex: none;
+    transition: transform 0.14s var(--apple-snappy), border-color 0.16s, background-color 0.16s;
   }
-  .sn-act-btn:hover {
-    border-color: var(--accent);
-    transform: translateY(-1px);
-  }
+  .sn-act-btn:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--sn-border)); transform: translate3d(0, -1px, 0); }
+  .sn-act-btn:active { transform: scale(0.95); }
   .sn-act-btn.primary {
-    background: linear-gradient(120deg, var(--accent), var(--accent2));
-    color: var(--on-accent);
-    border-color: transparent;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: var(--on-accent, #fff); border-color: transparent;
   }
   .sn-act-btn.copied {
     background: color-mix(in srgb, #30d158 20%, var(--card-solid));
-    color: #30d158;
-    border-color: color-mix(in srgb, #30d158 45%, var(--line));
+    color: #30d158; border-color: color-mix(in srgb, #30d158 45%, var(--sn-border));
   }
-  .sn-act-btn svg {
-    width: 13.5px;
-    height: 13.5px;
+  [data-theme="light"] .sn-act-btn.copied { color: #157347; }
+  .sn-act-btn svg { width: 13px; height: 13px; flex: none; }
+
+  .sn-drop-overlay {
+    position: fixed; inset: 0; z-index: 10050; display: none; place-items: center;
+    background: rgba(8, 10, 22, 0.72); pointer-events: none;
   }
+  .sn-drop-overlay.show { display: grid; }
+  .sn-drop-card {
+    padding: 2rem 2.6rem; border-radius: 26px; text-align: center;
+    background: var(--card-solid); border: 2px dashed var(--accent);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    display: flex; flex-direction: column; align-items: center; gap: 0.6rem;
+  }
+  .sn-drop-card svg { width: 36px; height: 36px; color: var(--accent); }
 
   .sn-empty {
-    text-align: center;
-    padding: 2.6rem 1.2rem;
-    border-radius: 20px;
-    background: color-mix(in srgb, var(--card-2) 55%, transparent);
-    border: 1px dashed var(--line);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.5rem;
-    margin: auto 0;
+    text-align: center; padding: 2.6rem 1.2rem; border-radius: 20px;
+    background: color-mix(in srgb, var(--card-2) 48%, transparent);
+    border: 1.5px dashed var(--sn-border);
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
   }
   .sn-empty-ic {
-    width: 48px;
-    height: 48px;
-    border-radius: 15px;
+    width: 48px; height: 48px; border-radius: 15px;
     background: color-mix(in srgb, var(--accent) 16%, var(--card-solid));
-    border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
-    color: var(--accent);
-    display: grid;
-    place-items: center;
+    color: var(--accent); display: grid; place-items: center;
   }
-  .sn-empty-ic svg {
-    width: 22px;
-    height: 22px;
-  }
-  .sn-empty h3 {
-    font-family: var(--display);
-    font-size: 1.08rem;
-    margin: 0.1rem 0 0;
-  }
-  .sn-empty p {
-    margin: 0;
-    color: var(--muted);
-    max-width: 26rem;
-    font-size: 0.84rem;
-    line-height: 1.48;
-  }
+  .sn-empty-ic svg { width: 22px; height: 22px; }
+  .sn-empty h3 { font-family: var(--display); font-size: 1.06rem; margin: 0.1rem 0 0; }
+  .sn-empty p { margin: 0; color: var(--muted); max-width: 26rem; font-size: 0.84rem; line-height: 1.48; }
 
-  .sn-unified-box {
-    background: var(--glass-elevated);
-    border: 1.5px solid var(--line);
-    border-radius: 20px;
-    padding: 0.9rem 1rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.65rem;
-    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
-    position: relative;
+  @media (max-width: 620px) {
+    main { padding: 0.85rem 0.65rem 6.5rem; }
+    .apple-panel { padding: 0.95rem; border-radius: 22px; }
+    .sn-capture { padding: 0.65rem 0.72rem; border-radius: 18px; }
+    .sn-cap-top { flex-direction: column; gap: 0.45rem; }
+    .sn-cap-quick-acts { width: 100%; justify-content: flex-end; }
+    .sn-toolbar-right { width: 100%; }
+    .sn-search-box { flex: 1; width: auto; }
+    .sn-grid { grid-template-columns: 1fr; gap: 0.8rem; }
+    .sn-btn { height: 34px; min-height: 34px; padding: 0 0.72rem; font-size: 0.76rem; }
+    .sn-btn.ic-only { width: 34px; padding: 0; }
   }
-  .sn-unified-box:focus-within {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
-  }
-  .sn-unified-box.dragover {
-    border-color: var(--accent);
-    border-style: dashed;
-    background: color-mix(in srgb, var(--accent) 14%, var(--card-2));
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 26%, transparent);
-  }
-
-  .sn-comp-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.6rem;
-    flex-wrap: wrap;
-    padding-bottom: 0.45rem;
-    border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
-  }
-  .sn-title-inp {
-    flex: 1 1 180px;
-    min-width: 0;
-    border: 0 !important;
-    background: transparent !important;
-    box-shadow: none !important;
-    padding: 0.1rem 0 !important;
-    font-family: var(--display);
-    font-size: 0.95rem;
-    font-weight: 700;
-    color: var(--text);
-  }
-  .sn-title-inp:focus {
-    outline: none;
-  }
-
-  .sn-type-pills {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.22rem;
-    background: var(--card-solid);
-    padding: 0.2rem;
-    border-radius: 999px;
-    border: 1px solid var(--line);
-  }
-  .sn-type-opt {
-    padding: 0.22rem 0.6rem;
-    border-radius: 999px;
-    border: 0;
-    background: transparent;
-    color: var(--muted);
-    font-size: 0.71rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background 0.15s, color 0.15s;
-  }
-  .sn-type-opt:hover {
-    color: var(--text);
-    transform: none;
-  }
-  .sn-type-opt.active {
-    background: linear-gradient(120deg, var(--accent), var(--accent2));
-    color: var(--on-accent);
-  }
-
-  .sn-body-inp {
-    width: 100%;
-    min-height: 96px;
-    max-height: 240px;
-    border: 0 !important;
-    background: transparent !important;
-    box-shadow: none !important;
-    padding: 0.15rem 0 !important;
-    font-family: var(--body);
-    font-size: 0.92rem;
-    line-height: 1.52;
-    color: var(--text);
-    resize: vertical;
-  }
-  .sn-body-inp.mono {
-    font-family: "Space Mono", monospace;
-    font-size: 0.83rem;
-  }
-  .sn-body-inp:focus {
-    outline: none;
-  }
-
-  .sn-staged-list {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-  }
-  .sn-staged-list:empty {
-    display: none;
-  }
-  .sn-staged-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.48rem;
-    padding: 0.32rem 0.6rem 0.32rem 0.4rem;
-    border-radius: 12px;
-    background: var(--card-solid);
-    border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--line));
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: var(--text);
-    animation: rise 0.18s var(--apple-ease) both;
-  }
-  .sn-staged-chip img {
-    width: 32px;
-    height: 32px;
-    border-radius: 7px;
-    object-fit: cover;
-    display: block;
-  }
-  .sn-staged-chip .chip-ic {
-    width: 30px;
-    height: 30px;
-    border-radius: 7px;
-    background: color-mix(in srgb, var(--sn-file) 18%, var(--card-2));
-    color: var(--sn-file);
-    display: grid;
-    place-items: center;
-  }
-  .sn-staged-chip .chip-ic svg {
-    width: 16px;
-    height: 16px;
-  }
-  .sn-staged-chip .chip-meta {
-    display: flex;
-    flex-direction: column;
-    gap: 0.04rem;
-    max-width: 170px;
-  }
-  .sn-staged-chip .chip-meta b {
-    font-size: 0.76rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .sn-staged-chip .chip-meta span {
-    font-family: var(--mono);
-    font-size: 0.64rem;
-    color: var(--muted);
-  }
-  .sn-staged-rm {
-    width: 22px;
-    height: 22px;
-    min-height: 22px;
-    padding: 0;
-    border-radius: 50%;
-    border: 0;
-    background: color-mix(in srgb, var(--muted) 20%, transparent);
-    color: var(--text);
-    font-size: 0.75rem;
-    display: grid;
-    place-items: center;
-    cursor: pointer;
-  }
-  .sn-staged-rm:hover {
-    background: #ff3b30;
-    color: #fff;
-    transform: none;
-  }
-
-  .sn-comp-foot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.6rem;
-    padding-top: 0.55rem;
-    border-top: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
-    flex-wrap: wrap;
-  }
-  .sn-hint-txt {
-    font-size: 0.75rem;
-    color: var(--muted);
-    display: inline-flex;
-    align-items: center;
-    gap: 0.38rem;
-  }
-  .sn-comp-btns {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    flex-wrap: wrap;
-  }
-
-  @media (max-width: 900px) {
-    .sn-pills {
-      flex: 1 1 100%;
-      width: 100%;
-    }
-    .sn-search-right {
-      flex: 1 1 100%;
-      width: 100%;
-    }
-  }
-
-  @media (max-width: 560px) {
-    main {
-      padding: 0.8rem 0.65rem 6.5rem;
-    }
-    .apple-panel {
-      padding: 0.95rem;
-      border-radius: 22px;
-    }
-    .sn-search-right {
-      gap: 0.4rem;
-    }
-    .sn-search-box {
-      padding: 0 0.65rem;
-    }
-    #clearSnippetsBtn {
-      padding: 0 0.72rem;
-    }
-    .sn-grid {
-      grid-template-columns: 1fr;
-      gap: 0.8rem;
-    }
-    .sn-comp-foot {
-      flex-direction: column;
-      align-items: stretch;
-    }
-    .sn-comp-btns {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-    }
-    .sn-comp-btns .sn-btn {
-      width: 100%;
-      justify-content: center;
-    }
+  @media (max-width: 768px), (pointer: coarse) {
+    input, select, textarea, .sn-cap-input, .sn-search-box input, .sn-mini-inp { font-size: 16px !important; }
   }
 </style>
 </head>
@@ -862,93 +696,120 @@
 <header id="topbar"></header>
 <main>
   <div class="pagetitle">
-    <h1>CLIPBOARD SNIPPET</h1>
-    <div class="badge-row-wrap">
-      <span class="badge-sub">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-        Universal Clipboard
-      </span>
+    <div class="sn-hero-row">
+      <span class="sn-hero-halo" aria-hidden="true"></span>
+      <div class="sn-hero-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+          <rect x="8" y="2" width="8" height="4" rx="1"/>
+          <path d="M9 12h6M9 16h4"/>
+        </svg>
+      </div>
+      <div class="sn-title-wrap">
+        <h1 class="sn-hero-title" aria-label="Snippet"><span class="sn-letter-slot" style="--i:0"><span class="sn-letter" data-ch="S" style="--i:0">S</span></span><span class="sn-letter-slot" style="--i:1"><span class="sn-letter" data-ch="N" style="--i:1">N</span></span><span class="sn-letter-slot" style="--i:2"><span class="sn-letter" data-ch="I" style="--i:2">I</span></span><span class="sn-letter-slot" style="--i:3"><span class="sn-letter" data-ch="P" style="--i:3">P</span></span><span class="sn-letter-slot" style="--i:4"><span class="sn-letter" data-ch="P" style="--i:4">P</span></span><span class="sn-letter-slot" style="--i:5"><span class="sn-letter" data-ch="E" style="--i:5">E</span></span><span class="sn-letter-slot" style="--i:6"><span class="sn-letter" data-ch="T" style="--i:6">T</span></span></h1>
+        <span class="sn-title-underline" aria-hidden="true"></span>
+      </div>
     </div>
   </div>
 
   <input type="file" id="snippetFileInput" multiple hidden>
 
   <div class="sn-shell">
-    <section class="panel apple-panel sn-vault-panel" aria-label="Saved Snippets">
-      <div class="sn-controls-bar">
-        <div class="sn-pills" role="tablist" aria-label="Filter snippets">
-          <button type="button" class="sn-filter-pill" data-filter="all" aria-pressed="true">All <span class="cnt" id="cntAll">0</span></button>
-          <button type="button" class="sn-filter-pill" data-filter="pinned" aria-pressed="false">Pinned <span class="cnt" id="cntPinned">0</span></button>
-          <button type="button" class="sn-filter-pill" data-filter="text" aria-pressed="false">Text &amp; Links <span class="cnt" id="cntText">0</span></button>
-          <button type="button" class="sn-filter-pill" data-filter="code" aria-pressed="false">Code <span class="cnt" id="cntCode">0</span></button>
-          <button type="button" class="sn-filter-pill" data-filter="image" aria-pressed="false">Images <span class="cnt" id="cntImage">0</span></button>
-          <button type="button" class="sn-filter-pill" data-filter="file" aria-pressed="false">Files <span class="cnt" id="cntFile">0</span></button>
+    <section class="panel apple-panel" aria-label="Snippet Workspace">
+      <div class="sn-capture" id="unifiedComposerBox">
+        <div class="sn-cap-top">
+          <textarea id="snippetBodyInput" class="sn-cap-input" rows="1" placeholder="Type, paste (⌘V), or drop text, code, links, images, or files…"></textarea>
+          <div class="sn-cap-quick-acts">
+            <button type="button" class="sn-btn ic-only" id="pickFilesBtn" title="Attach image or file" aria-label="Attach image or file">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+            </button>
+            <button type="button" class="sn-btn" id="quickPasteBtn" title="Paste directly from clipboard">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
+              <span>Paste</span>
+            </button>
+            <button type="button" class="sn-btn primary" id="saveSnippetBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              <span>Save</span>
+            </button>
+          </div>
         </div>
 
-        <div class="sn-search-right">
+        <div class="sn-staged-list" id="stagedList"></div>
+
+        <div class="sn-cap-extra">
+          <div class="sn-cap-extra-in">
+            <div class="sn-cap-meta-row">
+              <input type="text" id="snippetTitleInput" class="sn-mini-inp" placeholder="Optional title…" maxlength="80" autocomplete="off">
+              <input type="text" id="snippetTagsInput" class="sn-mini-inp" placeholder="Tags (e.g. work, wifi)" maxlength="60" autocomplete="off" style="flex:0.75 1 130px;">
+              <div class="sn-seg" role="group" aria-label="Snippet format">
+                <button type="button" class="sn-seg-btn active" data-kind="auto">Auto</button>
+                <button type="button" class="sn-seg-btn" data-kind="text">Text</button>
+                <button type="button" class="sn-seg-btn" data-kind="code">Code</button>
+                <button type="button" class="sn-seg-btn" data-kind="link">Link</button>
+              </div>
+            </div>
+            <div class="sn-cap-foot">
+              <span class="sn-cap-hint">Press <kbd>⌘</kbd>+<kbd>Enter</kbd> to save · Drop files anywhere on the page</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sn-controls-bar">
+        <div class="sn-pills" role="tablist" aria-label="Filter snippets">
+          <button type="button" class="sn-pill" data-filter="all" aria-pressed="true">All <span class="cnt" id="cntAll">0</span></button>
+          <button type="button" class="sn-pill" data-filter="pinned" aria-pressed="false">Pinned <span class="cnt" id="cntPinned">0</span></button>
+          <button type="button" class="sn-pill" data-filter="text" aria-pressed="false">Text &amp; Links <span class="cnt" id="cntText">0</span></button>
+          <button type="button" class="sn-pill" data-filter="code" aria-pressed="false">Code <span class="cnt" id="cntCode">0</span></button>
+          <button type="button" class="sn-pill" data-filter="image" aria-pressed="false">Images <span class="cnt" id="cntImage">0</span></button>
+          <button type="button" class="sn-pill" data-filter="file" aria-pressed="false">Files <span class="cnt" id="cntFile">0</span></button>
+        </div>
+
+        <div class="sn-toolbar-right">
           <div class="sn-search-box">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-            <input type="text" id="snippetSearchInput" placeholder="Search snippets or files…" autocomplete="off">
+            <input type="text" id="snippetSearchInput" placeholder="Search snippets…" autocomplete="off">
           </div>
-          <button type="button" class="sn-btn danger-red" id="clearSnippetsBtn" title="Clear snippets">
+          <button type="button" class="sn-btn ic-only" id="sortSnippetsBtn" title="Sort snippets" aria-label="Sort snippets" aria-haspopup="listbox" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M6 12h12M10 18h4"/></svg>
+          </button>
+          <button type="button" class="sn-btn danger ic-only" id="clearSnippetsBtn" title="Clear snippets" aria-label="Clear snippets">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
-            <span>Clear</span>
           </button>
         </div>
       </div>
 
+      <div class="sn-tag-bar" id="snTagBar" hidden></div>
       <div id="vaultContainer" aria-live="polite"></div>
-    </section>
-
-    <section class="panel apple-panel sn-composer-panel" aria-label="Paste or Drop Snippet">
-      <div class="sn-unified-box" id="unifiedComposerBox">
-        <div class="sn-comp-head">
-          <input type="text" id="snippetTitleInput" class="sn-title-inp" placeholder="Optional title or label…" maxlength="80" autocomplete="off">
-          <div class="sn-type-pills" role="group" aria-label="Snippet format">
-            <button type="button" class="sn-type-opt active" data-kind="auto">Auto</button>
-            <button type="button" class="sn-type-opt" data-kind="text">Text</button>
-            <button type="button" class="sn-type-opt" data-kind="code">Code</button>
-            <button type="button" class="sn-type-opt" data-kind="link">Link</button>
-          </div>
-        </div>
-
-        <textarea id="snippetBodyInput" class="sn-body-inp" autofocus placeholder="Paste text, code, links, or images right here (⌘V / Ctrl+V), or drag &amp; drop images and files directly into this box…"></textarea>
-
-        <div class="sn-staged-list" id="stagedList"></div>
-
-        <div class="sn-comp-foot">
-          <span class="sn-hint-txt">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
-            Drop images/files into this box or press <b>⌘ + Enter</b> to save
-          </span>
-          <div class="sn-comp-btns">
-            <button type="button" class="sn-btn" id="pickFilesBtn" title="Attach an image or file from your device">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
-              <span>Choose Image / File</span>
-            </button>
-            <button type="button" class="sn-btn" id="quickPasteBtn" title="Paste directly from system clipboard">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
-              <span>Paste Clipboard</span>
-            </button>
-            <button type="button" class="sn-btn primary full-mob" id="saveSnippetBtn">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
-              <span>Save Snippet</span>
-            </button>
-          </div>
-        </div>
-      </div>
     </section>
   </div>
 </main>
+
+<div class="sn-drop-overlay" id="snDropOverlay" aria-hidden="true">
+  <div class="sn-drop-card">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
+    <b style="font-family:var(--display);font-size:1.15rem;">Drop to Save in Snippet</b>
+    <span class="muted" style="font-size:.82rem;">Images and files up to 650 KB</span>
+  </div>
+</div>
 
 <script>
 DB.whenReady(() => {
   const $ = id => document.getElementById(id);
   try { localStorage.removeItem("p23.snippet"); } catch {}
 
+  const SORT_OPTIONS = [
+    { id: "newest", label: "Newest First" },
+    { id: "oldest", label: "Oldest First" },
+    { id: "copied", label: "Recently Copied" },
+    { id: "title", label: "Title (A–Z)" }
+  ];
+
   const state = {
     selectedKind: "auto",
     filter: "all",
+    tagFilter: "",
+    sortBy: "newest",
     query: "",
     stagedFiles: [],
     items: [],
@@ -1021,23 +882,10 @@ DB.whenReady(() => {
     );
   }
 
-  function focusComposerInput() {
-    if (DB.isGuest()) return;
-    const inp = $("snippetBodyInput");
-    if (inp) {
-      setTimeout(() => {
-        try { inp.focus({ preventScroll: true }); } catch { inp.focus(); }
-      }, 60);
-    }
-  }
-
   async function ensureAccountAccess() {
     if (!DB.isGuest()) return true;
     const ok = await DB.requireAuth();
-    if (ok) {
-      startLiveVaultSync(true);
-      focusComposerInput();
-    }
+    if (ok) startLiveVaultSync(true);
     return Boolean(ok);
   }
 
@@ -1071,10 +919,20 @@ DB.whenReady(() => {
     return JSON.parse(JSON.stringify(obj));
   }
 
+  function parseTags(str) {
+    return Array.from(new Set(
+      String(str || "")
+        .split(/[\s,]+/)
+        .map(t => t.replace(/^#+/, "").trim().toLowerCase())
+        .filter(Boolean)
+        .slice(0, 5)
+    ));
+  }
+
   async function writeSnippetDocs(newDocs) {
     const col = getVaultCol();
     if (!col) {
-      DB.toast("Not Signed In", "Please sign in to save snippets to the database.", 3200);
+      DB.toast("Not Signed In", "Please sign in to save snippets to the cloud.", 3000);
       return false;
     }
     const cleanDocs = newDocs.map(d => {
@@ -1085,7 +943,7 @@ DB.whenReady(() => {
     for (const doc of cleanDocs) {
       const bytes = new Blob([JSON.stringify(doc)]).size;
       if (bytes > 960000) {
-        DB.toast("Item Too Large", `"${doc.title || doc.fileName || "Snippet"}" exceeds the cloud size limit.`, 4000);
+        DB.toast("Item Too Large", `"${doc.title || doc.fileName || "Snippet"}" exceeds the cloud size limit.`, 3800);
         return false;
       }
     }
@@ -1103,7 +961,7 @@ DB.whenReady(() => {
       state.items = prev;
       mirrorLocalCache(state.items);
       renderSnippets();
-      DB.toast("Couldn't Save Snippet", (err && err.message) ? err.message : "Database write failed. Please try again.", 4200);
+      DB.toast("Couldn't Save Snippet", (err && err.message) ? err.message : "Database write failed.", 3800);
       return false;
     }
   }
@@ -1126,7 +984,7 @@ DB.whenReady(() => {
       state.items = prev;
       mirrorLocalCache(state.items);
       renderSnippets();
-      DB.toast("Couldn't Update Snippet", "Please check your connection and try again.", 3500);
+      DB.toast("Couldn't Update Snippet", "Please check your connection and try again.", 3200);
       return false;
     }
   }
@@ -1156,7 +1014,7 @@ DB.whenReady(() => {
       state.items = prev;
       mirrorLocalCache(state.items);
       renderSnippets();
-      DB.toast("Couldn't Delete Snippet", "Please check your connection and try again.", 3500);
+      DB.toast("Couldn't Delete Snippet", "Please check your connection and try again.", 3200);
       return false;
     } finally {
       idList.forEach(id => pendingDeletes.delete(id));
@@ -1192,12 +1050,18 @@ DB.whenReady(() => {
     return "text";
   }
 
+  function detectColorHex(str) {
+    const s = String(str || "").trim();
+    const m = s.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+    return m ? m[0] : null;
+  }
+
   function autoTitleForText(str, kind) {
     const firstLine = String(str || "").trim().split(/\r?\n/)[0].trim();
     if (kind === "link") {
       try {
         const u = new URL(firstLine);
-        return u.hostname.replace(/^www\./, "") + (u.pathname !== "/" ? u.pathname.slice(0, 24) : "");
+        return u.hostname.replace(/^www\./, "") + (u.pathname !== "/" ? u.pathname.slice(0, 26) : "");
       } catch {}
     }
     if (firstLine.length <= 42) return firstLine || "Untitled Snippet";
@@ -1208,37 +1072,22 @@ DB.whenReady(() => {
     return new Promise((resolve, reject) => {
       const objUrl = URL.createObjectURL(fileOrBlob);
       const img = new Image();
-      img.onerror = () => {
-        URL.revokeObjectURL(objUrl);
-        reject(new Error("Couldn't decode image"));
-      };
+      img.onerror = () => { URL.revokeObjectURL(objUrl); reject(new Error("Couldn't decode image")); };
       img.onload = () => {
         URL.revokeObjectURL(objUrl);
         const origW = img.naturalWidth || img.width || 800;
         const origH = img.naturalHeight || img.height || 600;
-        const attempts = [
-          [maxDim, 0.8],
-          [Math.min(maxDim, 920), 0.68],
-          [760, 0.58],
-          [600, 0.5]
-        ];
+        const attempts = [[maxDim, 0.8], [Math.min(maxDim, 920), 0.68], [760, 0.58], [600, 0.5]];
         let best = null;
         for (const [lim, q] of attempts) {
           let w = origW, h = origH;
           if (w > lim || h > lim) {
-            if (w >= h) {
-              h = Math.max(1, Math.round((h * lim) / w));
-              w = lim;
-            } else {
-              w = Math.max(1, Math.round((w * lim) / h));
-              h = lim;
-            }
+            if (w >= h) { h = Math.max(1, Math.round((h * lim) / w)); w = lim; }
+            else { w = Math.max(1, Math.round((w * lim) / h)); h = lim; }
           }
           const cv = document.createElement("canvas");
-          cv.width = w;
-          cv.height = h;
-          const ctx = cv.getContext("2d");
-          ctx.drawImage(img, 0, 0, w, h);
+          cv.width = w; cv.height = h;
+          cv.getContext("2d").drawImage(img, 0, 0, w, h);
           const dataUrl = cv.toDataURL("image/jpeg", q);
           best = { dataUrl, width: w, height: h, size: Math.round(dataUrl.length * 0.75) };
           if (dataUrl.length <= 680000) break;
@@ -1262,10 +1111,7 @@ DB.whenReady(() => {
     return new Promise(resolve => {
       const isTextLike = /^(text\/|application\/(json|javascript|xml|csv|x-sh))/i.test(file.type || "") ||
         /\.(txt|md|json|csv|js|ts|py|html|css|xml|yml|yaml|sh|sql|java|c|cpp)$/i.test(file.name || "");
-      if (!isTextLike || file.size > 180000) {
-        resolve("");
-        return;
-      }
+      if (!isTextLike || file.size > 180000) { resolve(""); return; }
       const reader = new FileReader();
       reader.onerror = () => resolve("");
       reader.onload = () => resolve(String(reader.result || ""));
@@ -1273,10 +1119,30 @@ DB.whenReady(() => {
     });
   }
 
+  const captureBox = $("unifiedComposerBox");
+  const bodyInp = $("snippetBodyInput");
+
+  function autoResizeCapture() {
+    bodyInp.style.height = "auto";
+    const nextH = Math.min(200, Math.max(36, bodyInp.scrollHeight));
+    bodyInp.style.height = `${nextH}px`;
+  }
+
+  function syncCaptureOpen() {
+    const hasContent = bodyInp.value.trim().length > 0 || state.stagedFiles.length > 0 || $("snippetTitleInput").value.trim().length > 0 || $("snippetTagsInput").value.trim().length > 0;
+    const focused = captureBox.contains(document.activeElement);
+    captureBox.classList.toggle("is-open", hasContent || focused);
+  }
+
+  bodyInp.addEventListener("input", () => { autoResizeCapture(); syncCaptureOpen(); });
+  captureBox.addEventListener("focusin", () => syncCaptureOpen());
+  captureBox.addEventListener("focusout", () => setTimeout(syncCaptureOpen, 120));
+
   function renderStagedAttachments() {
     const listEl = $("stagedList");
     if (!state.stagedFiles.length) {
       listEl.innerHTML = "";
+      syncCaptureOpen();
       return;
     }
     const fileSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>`;
@@ -1287,7 +1153,7 @@ DB.whenReady(() => {
           : `<span class="chip-ic">${fileSvg}</span>`}
         <div class="chip-meta">
           <b title="${DB.esc(att.fileName)}">${DB.esc(att.fileName)}</b>
-          <span>${fmtBytes(att.fileSize)}${att.dimensions ? ` • ${att.dimensions}` : ""}</span>
+          <span>${fmtBytes(att.fileSize)}${att.dimensions ? ` · ${att.dimensions}` : ""}</span>
         </div>
         <button type="button" class="sn-staged-rm" data-rm-staged="${idx}" aria-label="Remove">✕</button>
       </div>
@@ -1300,6 +1166,7 @@ DB.whenReady(() => {
         renderStagedAttachments();
       };
     });
+    syncCaptureOpen();
   }
 
   async function stageIncomingFiles(fileList) {
@@ -1321,11 +1188,11 @@ DB.whenReady(() => {
             content: ""
           });
         } catch {
-          DB.toast("Image Error", `Couldn't process ${file.name || "image"}.`, 3000);
+          DB.toast("Image Error", `Couldn't process ${file.name || "image"}.`, 2800);
         }
       } else {
         if (file.size > 650 * 1024) {
-          DB.toast("File Too Large", `${file.name} (${fmtBytes(file.size)}) exceeds the 650 KB cloud snippet limit.`, 4000);
+          DB.toast("File Too Large", `${file.name} (${fmtBytes(file.size)}) exceeds the 650 KB cloud limit.`, 3800);
           continue;
         }
         try {
@@ -1343,22 +1210,22 @@ DB.whenReady(() => {
             content: textPreview ? textPreview.slice(0, 10000) : ""
           });
         } catch {
-          DB.toast("File Error", `Couldn't read ${file.name}.`, 3000);
+          DB.toast("File Error", `Couldn't read ${file.name}.`, 2800);
         }
       }
     }
-
     renderStagedAttachments();
-    $("snippetBodyInput").focus();
+    bodyInp.focus();
   }
 
   async function commitComposerSave() {
     if (state.saving) return;
-    const rawText = $("snippetBodyInput").value.trim();
+    const rawText = bodyInp.value.trim();
     const customTitle = $("snippetTitleInput").value.trim();
+    const tags = parseTags($("snippetTagsInput").value);
 
     if (!rawText && !state.stagedFiles.length) {
-      $("snippetBodyInput").focus();
+      bodyInp.focus();
       return;
     }
 
@@ -1374,6 +1241,7 @@ DB.whenReady(() => {
           id: DB.uid(),
           kind: att.kind,
           title: itemTitle,
+          tags,
           fileName: att.fileName,
           mimeType: att.mimeType,
           fileSize: att.fileSize,
@@ -1391,6 +1259,7 @@ DB.whenReady(() => {
         id: DB.uid(),
         kind,
         title,
+        tags,
         content: rawText,
         fileSize: new Blob([rawText]).size,
         pinned: false,
@@ -1409,26 +1278,24 @@ DB.whenReady(() => {
 
     state.saving = false;
     if (saveBtn) saveBtn.disabled = false;
-    if (saveLbl) saveLbl.textContent = "Save Snippet";
+    if (saveLbl) saveLbl.textContent = "Save";
 
     if (ok) {
       state.stagedFiles = [];
       $("snippetTitleInput").value = "";
-      $("snippetBodyInput").value = "";
+      $("snippetTagsInput").value = "";
+      bodyInp.value = "";
+      autoResizeCapture();
       renderStagedAttachments();
-      DB.toast("Saved to Snippet", `${toSave.length} item${toSave.length === 1 ? "" : "s"} synced across your devices.`, 2400);
-      focusComposerInput();
+      captureBox.classList.remove("is-open");
+      DB.toast("Saved to Snippet", `${toSave.length} item${toSave.length === 1 ? "" : "s"} synced across your devices.`, 2200);
     }
   }
 
   async function copyImageDataUrlToClipboard(dataUrl) {
     const img = new Image();
     img.crossOrigin = "anonymous";
-    await new Promise((res, rej) => {
-      img.onload = res;
-      img.onerror = rej;
-      img.src = dataUrl;
-    });
+    await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = dataUrl; });
     const cv = document.createElement("canvas");
     cv.width = img.naturalWidth || img.width;
     cv.height = img.naturalHeight || img.height;
@@ -1441,11 +1308,31 @@ DB.whenReady(() => {
     return false;
   }
 
+  async function copyTextItem(item, btnEl = null) {
+    if (!item || !item.content) return;
+    try {
+      await navigator.clipboard.writeText(item.content);
+      if (btnEl) {
+        btnEl.classList.add("copied");
+        const span = btnEl.querySelector("span");
+        if (span) span.textContent = "✓ Copied";
+        setTimeout(() => {
+          btnEl.classList.remove("copied");
+          if (span) span.textContent = "Copy";
+        }, 1600);
+      }
+      DB.toast("Copied", `"${item.title}" is on your clipboard.`, 1800);
+      updateSnippetDoc({ ...item, lastCopiedAt: Date.now() });
+    } catch {
+      DB.toast("Copy Failed", "Select the text manually to copy.", 2400);
+    }
+  }
+
   function openImageLightbox(item) {
     const node = document.createElement("div");
     node.innerHTML = `
       <h2>${DB.esc(item.title || "Image Preview")}</h2>
-      <div style="background:var(--card-2);border:1px solid var(--line);border-radius:16px;padding:.65rem;display:grid;place-items:center;max-height:65vh;overflow:auto;">
+      <div style="background:var(--sn-elev);border:1px solid var(--sn-border);border-radius:16px;padding:.65rem;display:grid;place-items:center;max-height:65vh;overflow:auto;">
         <img src="${DB.esc(item.dataUrl)}" alt="${DB.esc(item.title)}" style="max-width:100%;max-height:60vh;border-radius:10px;display:block;">
       </div>
       <div class="actions">
@@ -1459,12 +1346,35 @@ DB.whenReady(() => {
     node.querySelector("#lbCopyImg").onclick = async () => {
       try {
         const ok = await copyImageDataUrlToClipboard(item.dataUrl);
-        if (ok) DB.toast("Image Copied", "Paste it directly into any app.", 2200);
-        else DB.toast("Copy Not Supported", "Use the Download button on this browser.", 2600);
+        if (ok) DB.toast("Image Copied", "Ready to paste into any app.", 2000);
+        else DB.toast("Use Download", "Tap Download to save on this browser.", 2400);
       } catch {
-        DB.toast("Copy Failed", "Use the Download button to save this image.", 2600);
+        DB.toast("Use Download", "Tap Download to save this image.", 2400);
       }
     };
+  }
+
+  function openExpandModal(item) {
+    const txt = item.content || "";
+    const lines = txt ? txt.split(/\r?\n/).length : 0;
+    const words = txt.trim() ? txt.trim().split(/\s+/).length : 0;
+    const node = document.createElement("div");
+    node.innerHTML = `
+      <h2>${DB.esc(item.title || "Snippet")}</h2>
+      <div class="muted" style="font-family:var(--mono);font-size:.72rem;margin-bottom:.65rem;">
+        ${lines} line${lines === 1 ? "" : "s"} · ${words} word${words === 1 ? "" : "s"} · ${txt.length} chars
+      </div>
+      <pre style="margin:0;padding:.85rem .95rem;border-radius:15px;background:var(--sn-elev);border:1px solid var(--sn-border);max-height:56vh;overflow:auto;white-space:pre-wrap;word-break:break-word;font-family:${item.kind === "code" ? "var(--mono)" : "var(--body)"};font-size:${item.kind === "code" ? ".82rem" : ".9rem"};line-height:1.55;color:var(--text);">${DB.esc(txt)}</pre>
+      <div class="actions">
+        <button type="button" class="ghost left" id="exClose">Close</button>
+        <button type="button" id="exEdit">Edit</button>
+        <button type="button" class="primary" id="exCopy">Copy Text</button>
+      </div>
+    `;
+    const close = DB.modal(node);
+    node.querySelector("#exClose").onclick = close;
+    node.querySelector("#exEdit").onclick = () => { close(); openEditSnippetModal(item); };
+    node.querySelector("#exCopy").onclick = () => copyTextItem(item);
   }
 
   function openEditSnippetModal(item) {
@@ -1473,12 +1383,16 @@ DB.whenReady(() => {
       <h2>Edit Snippet</h2>
       <div class="field">
         <label for="evTitle">Title</label>
-        <input id="evTitle" type="text" value="${DB.esc(item.title || "")}">
+        <input id="evTitle" type="text" value="${DB.esc(item.title || "")}" style="width:100%">
+      </div>
+      <div class="field">
+        <label for="evTags">Tags (comma or space separated)</label>
+        <input id="evTags" type="text" value="${DB.esc(Array.isArray(item.tags) ? item.tags.join(", ") : "")}" placeholder="work, wifi, react" style="width:100%">
       </div>
       ${item.kind !== "image" && item.kind !== "file" ? `
         <div class="field">
           <label for="evContent">Content</label>
-          <textarea id="evContent" rows="7" style="font-family:${item.kind === "code" ? "'Space Mono',monospace" : "var(--body)"};">${DB.esc(item.content || "")}</textarea>
+          <textarea id="evContent" rows="7" style="width:100%;font-family:${item.kind === "code" ? "var(--mono)" : "var(--body)"};">${DB.esc(item.content || "")}</textarea>
         </div>
       ` : ""}
       <div class="actions">
@@ -1487,12 +1401,12 @@ DB.whenReady(() => {
       </div>
     `;
     const close = DB.modal(node);
-    node.querySelector("#evCancel").onclick = close;
-    node.querySelector("#evSave").onclick = async () => {
+    const doSave = async () => {
       const target = loadSnippets().find(x => String(x.id) === String(item.id));
       if (target) {
         const updated = { ...target };
         updated.title = node.querySelector("#evTitle").value.trim() || updated.title;
+        updated.tags = parseTags(node.querySelector("#evTags").value);
         const cEl = node.querySelector("#evContent");
         if (cEl) {
           updated.content = cEl.value;
@@ -1502,6 +1416,82 @@ DB.whenReady(() => {
       }
       close();
     };
+    node.querySelector("#evCancel").onclick = close;
+    node.querySelector("#evSave").onclick = doSave;
+    node.querySelector("#evTitle").addEventListener("keydown", e => {
+      if ((e.key === "Enter" || e.key === "NumpadEnter") && !e.isComposing) { e.preventDefault(); doSave(); }
+    });
+  }
+
+  let activePop = null;
+  function closePop() {
+    if (!activePop) return;
+    const { pop, btn, onDown, onKey } = activePop;
+    activePop = null;
+    if (btn) btn.setAttribute("aria-expanded", "false");
+    document.removeEventListener("pointerdown", onDown, true);
+    document.removeEventListener("keydown", onKey, true);
+    if (pop && pop.parentNode) pop.remove();
+  }
+
+  $("sortSnippetsBtn").onclick = e => {
+    e.stopPropagation();
+    const btn = $("sortSnippetsBtn");
+    if (activePop && activePop.btn === btn) { closePop(); return; }
+    closePop();
+    btn.setAttribute("aria-expanded", "true");
+    const chk = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>`;
+    const pop = document.createElement("div");
+    pop.className = "sn-pop";
+    pop.setAttribute("role", "listbox");
+    pop.innerHTML = SORT_OPTIONS.map(o => `
+      <button type="button" class="sn-pop-opt ${state.sortBy === o.id ? "active" : ""}" data-sort="${o.id}">
+        <span>${o.label}</span>${state.sortBy === o.id ? chk : ""}
+      </button>
+    `).join("");
+    document.body.appendChild(pop);
+    const r = btn.getBoundingClientRect();
+    pop.style.left = `${Math.max(8, Math.min(r.right - pop.offsetWidth, window.innerWidth - pop.offsetWidth - 8))}px`;
+    pop.style.top = `${r.bottom + 6}px`;
+    const onDown = ev => { if (!pop.contains(ev.target) && !btn.contains(ev.target)) closePop(); };
+    const onKey = ev => { if (ev.key === "Escape") closePop(); };
+    document.addEventListener("pointerdown", onDown, true);
+    document.addEventListener("keydown", onKey, true);
+    activePop = { pop, btn, onDown, onKey };
+    pop.querySelectorAll("[data-sort]").forEach(opt => {
+      opt.onclick = ev => {
+        ev.stopPropagation();
+        state.sortBy = opt.dataset.sort;
+        closePop();
+        renderSnippets();
+      };
+    });
+  };
+
+  function renderTagBar(all) {
+    const tagBar = $("snTagBar");
+    const tagSet = new Set();
+    all.forEach(it => {
+      if (Array.isArray(it.tags)) it.tags.forEach(t => tagSet.add(t));
+    });
+    const tags = Array.from(tagSet).sort();
+    if (!tags.length) {
+      tagBar.hidden = true;
+      state.tagFilter = "";
+      return;
+    }
+    if (state.tagFilter && !tagSet.has(state.tagFilter)) state.tagFilter = "";
+    tagBar.hidden = false;
+    tagBar.innerHTML = `
+      <button type="button" class="sn-tag-chip ${!state.tagFilter ? "active" : ""}" data-tag="">All Tags</button>
+      ${tags.map(t => `<button type="button" class="sn-tag-chip ${state.tagFilter === t ? "active" : ""}" data-tag="${DB.esc(t)}">#${DB.esc(t)}</button>`).join("")}
+    `;
+    tagBar.querySelectorAll("[data-tag]").forEach(btn => {
+      btn.onclick = () => {
+        state.tagFilter = btn.dataset.tag;
+        renderSnippets();
+      };
+    });
   }
 
   function renderSnippets() {
@@ -1514,6 +1504,8 @@ DB.whenReady(() => {
     $("cntImage").textContent = all.filter(x => x.kind === "image").length;
     $("cntFile").textContent = all.filter(x => x.kind === "file").length;
 
+    renderTagBar(all);
+
     const q = state.query.toLowerCase();
     const filtered = all.filter(item => {
       if (state.filter === "pinned" && !item.pinned) return false;
@@ -1521,8 +1513,10 @@ DB.whenReady(() => {
       if (state.filter === "code" && item.kind !== "code") return false;
       if (state.filter === "image" && item.kind !== "image") return false;
       if (state.filter === "file" && item.kind !== "file") return false;
+      if (state.tagFilter && (!Array.isArray(item.tags) || !item.tags.includes(state.tagFilter))) return false;
       if (q) {
-        const hay = `${item.title || ""} ${item.content || ""} ${item.fileName || ""}`.toLowerCase();
+        const tagStr = Array.isArray(item.tags) ? item.tags.join(" ") : "";
+        const hay = `${item.title || ""} ${item.content || ""} ${item.fileName || ""} ${tagStr}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -1530,6 +1524,9 @@ DB.whenReady(() => {
 
     filtered.sort((a, b) => {
       if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
+      if (state.sortBy === "oldest") return (a.createdAt || 0) - (b.createdAt || 0);
+      if (state.sortBy === "copied") return (b.lastCopiedAt || 0) - (a.lastCopiedAt || 0) || (b.createdAt || 0) - (a.createdAt || 0);
+      if (state.sortBy === "title") return String(a.title || "").localeCompare(String(b.title || ""));
       return (b.createdAt || 0) - (a.createdAt || 0);
     });
 
@@ -1539,17 +1536,17 @@ DB.whenReady(() => {
       container.innerHTML = `
         <div class="sn-empty">
           <div class="sn-empty-ic">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
           </div>
-          <h3>${guest ? "Sign In to Access Clipboard Snippet" : (!state.loaded ? "Syncing Snippets…" : (all.length ? "No matching snippets in this category" : "No Snippets Saved Yet"))}</h3>
+          <h3>${guest ? "Sign In to Use Snippet" : (!state.loaded ? "Syncing Snippets…" : (all.length ? "No matching snippets" : "No Snippets Yet"))}</h3>
           <p>${guest
-            ? "Sign in with your Project 23 account to paste text, images, or files and access them across all your devices."
+            ? "Sign in with your Project 23 account to save text, code, links, images, or files and access them across all your devices."
             : (!state.loaded
-              ? "Connecting to your live cloud vault…"
+              ? "Connecting to your cloud clipboard…"
               : (all.length
-                ? "Switch the category pills above or clear your search filter to see your other saved items."
-                : "Use the input box below to type, paste (⌘V / Ctrl+V), or drop any text, code, link, image, or file."))}</p>
-          ${guest ? `<button type="button" class="sn-btn primary" id="snEmptySignInBtn" style="margin-top:.35rem;">Sign in to continue</button>` : ""}
+                ? "Try switching filters or clearing your search."
+                : "Paste (⌘V), type, or drop anything into the bar above to sync it instantly across your devices."))}</p>
+          ${guest ? `<button type="button" class="sn-btn primary" id="snEmptySignInBtn" style="margin-top:.3rem;">Sign in to Continue</button>` : ""}
         </div>
       `;
       const btn = $("snEmptySignInBtn");
@@ -1564,11 +1561,17 @@ DB.whenReady(() => {
     const delSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>`;
     const fileSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>`;
     const extSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg>`;
+    const expSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>`;
 
     container.innerHTML = `<div class="sn-grid">
       ${filtered.map(item => {
         const kind = item.kind || "text";
         const kindLabel = kind === "code" ? "Code" : kind === "link" ? "Link" : kind === "image" ? "Image" : kind === "file" ? "File" : "Text";
+        const isLongText = (kind === "text" || kind === "code") && ((item.content || "").length > 160 || (item.content || "").split(/\r?\n/).length > 4);
+        const colorHex = kind === "text" ? detectColorHex(item.content) : null;
+        const tagsHtml = Array.isArray(item.tags) && item.tags.length
+          ? `<div class="sn-card-tags">${item.tags.map(t => `<button type="button" class="sn-mini-tag" data-click-tag="${DB.esc(t)}">#${DB.esc(t)}</button>`).join("")}</div>`
+          : "";
 
         let bodyHtml = "";
         if (kind === "image") {
@@ -1576,7 +1579,7 @@ DB.whenReady(() => {
             <div class="sn-img-wrap" data-zoom="${DB.esc(item.id)}" title="Click to preview full image">
               <img src="${DB.esc(item.dataUrl)}" alt="${DB.esc(item.title)}" loading="lazy">
             </div>
-            ${item.content ? `<div class="sn-preview-box">${DB.esc(item.content)}</div>` : ""}
+            ${item.content ? `<div class="sn-preview-box" data-quick-copy="${DB.esc(item.id)}" title="Click to copy">${DB.esc(item.content)}</div>` : ""}
           `;
         } else if (kind === "file") {
           bodyHtml = `
@@ -1584,10 +1587,10 @@ DB.whenReady(() => {
               <div class="sn-file-ic">${fileSvg}</div>
               <div class="sn-file-meta">
                 <b title="${DB.esc(item.fileName || item.title)}">${DB.esc(item.fileName || item.title)}</b>
-                <span>${DB.esc(item.mimeType || "File")} • ${fmtBytes(item.fileSize)}</span>
+                <span>${DB.esc(item.mimeType || "File")} · ${fmtBytes(item.fileSize)}</span>
               </div>
             </div>
-            ${item.content ? `<div class="sn-preview-box code" style="max-height:85px;">${DB.esc(item.content)}</div>` : ""}
+            ${item.content ? `<div class="sn-preview-box code" style="max-height:82px;" data-quick-copy="${DB.esc(item.id)}" title="Click to copy">${DB.esc(item.content)}</div>` : ""}
           `;
         } else if (kind === "link") {
           bodyHtml = `
@@ -1595,15 +1598,18 @@ DB.whenReady(() => {
           `;
         } else {
           bodyHtml = `
-            <div class="sn-preview-box ${kind === "code" ? "code" : ""}">${DB.esc(item.content)}</div>
+            <div class="sn-preview-box ${kind === "code" ? "code" : ""}" data-quick-copy="${DB.esc(item.id)}" title="Click to copy">${colorHex ? `<div class="sn-color-swatch"><span class="sn-color-dot" style="background:${DB.esc(colorHex)}"></span>${DB.esc(colorHex.toUpperCase())}</div>\n` : ""}${DB.esc(item.content)}</div>
           `;
         }
 
+        const lineCount = (kind === "code" && item.content) ? item.content.split(/\r?\n/).length : 0;
         const metaInfo = kind === "image"
-          ? `${item.dimensions ? item.dimensions + " • " : ""}${fmtBytes(item.fileSize)}`
+          ? `${item.dimensions ? item.dimensions + " · " : ""}${fmtBytes(item.fileSize)}`
           : kind === "file"
             ? fmtBytes(item.fileSize)
-            : `${(item.content || "").length} chars`;
+            : kind === "code"
+              ? `${lineCount} line${lineCount === 1 ? "" : "s"} · ${(item.content || "").length} chars`
+              : `${(item.content || "").length} chars`;
 
         return `
           <article class="sn-card ${item.pinned ? "pinned" : ""}" data-id="${DB.esc(item.id)}">
@@ -1613,6 +1619,7 @@ DB.whenReady(() => {
                 <span class="sn-time">${fmtAgo(item.createdAt)}</span>
               </div>
               <div class="sn-head-actions">
+                ${isLongText ? `<button type="button" class="sn-icon-btn" data-expand="${DB.esc(item.id)}" title="Expand view" aria-label="Expand">${expSvg}</button>` : ""}
                 <button type="button" class="sn-icon-btn pin ${item.pinned ? "active" : ""}" data-pin="${DB.esc(item.id)}" title="${item.pinned ? "Unpin" : "Pin to top"}" aria-label="Pin">${pinSvg}</button>
                 <button type="button" class="sn-icon-btn" data-edit="${DB.esc(item.id)}" title="Edit" aria-label="Edit">${editSvg}</button>
                 <button type="button" class="sn-icon-btn del" data-del="${DB.esc(item.id)}" title="Delete" aria-label="Delete">${delSvg}</button>
@@ -1620,6 +1627,7 @@ DB.whenReady(() => {
             </div>
 
             <h3 class="sn-card-title" title="${DB.esc(item.title)}">${DB.esc(item.title)}</h3>
+            ${tagsHtml}
             ${bodyHtml}
 
             <div class="sn-card-foot">
@@ -1649,22 +1657,18 @@ DB.whenReady(() => {
     </div>`;
 
     container.querySelectorAll("[data-copy-txt]").forEach(btn => {
-      btn.onclick = async () => {
+      btn.onclick = () => {
         const it = loadSnippets().find(x => String(x.id) === String(btn.dataset.copyTxt));
-        if (!it || !it.content) return;
-        try {
-          await navigator.clipboard.writeText(it.content);
-          btn.classList.add("copied");
-          const span = btn.querySelector("span");
-          if (span) span.textContent = "✓ Copied";
-          DB.toast("Copied to Clipboard", `"${it.title}" is ready to paste.`, 2000);
-          setTimeout(() => {
-            btn.classList.remove("copied");
-            if (span) span.textContent = "Copy";
-          }, 1800);
-        } catch {
-          DB.toast("Copy Failed", "Select the text manually to copy.", 2500);
-        }
+        copyTextItem(it, btn);
+      };
+    });
+
+    container.querySelectorAll("[data-quick-copy]").forEach(box => {
+      box.onclick = () => {
+        if (window.getSelection && window.getSelection().toString()) return;
+        const it = loadSnippets().find(x => String(x.id) === String(box.dataset.quickCopy));
+        const copyBtn = box.closest(".sn-card")?.querySelector("[data-copy-txt]");
+        copyTextItem(it, copyBtn);
       };
     });
 
@@ -1678,16 +1682,17 @@ DB.whenReady(() => {
             btn.classList.add("copied");
             const span = btn.querySelector("span");
             if (span) span.textContent = "✓ Copied";
-            DB.toast("Image Copied", "Ready to paste into any app.", 2200);
+            DB.toast("Image Copied", "Ready to paste into any app.", 2000);
+            updateSnippetDoc({ ...it, lastCopiedAt: Date.now() });
             setTimeout(() => {
               btn.classList.remove("copied");
               if (span) span.textContent = "Copy Image";
-            }, 1800);
+            }, 1600);
           } else {
-            DB.toast("Use Download on This Device", "Tap Download to save the image on this browser.", 3000);
+            DB.toast("Use Download", "Tap Download to save the image on this browser.", 2600);
           }
         } catch {
-          DB.toast("Use Download on This Device", "Tap Download to save the image to your device.", 2800);
+          DB.toast("Use Download", "Tap Download to save the image to your device.", 2600);
         }
       };
     });
@@ -1696,6 +1701,20 @@ DB.whenReady(() => {
       wrap.onclick = () => {
         const it = loadSnippets().find(x => String(x.id) === String(wrap.dataset.zoom));
         if (it) openImageLightbox(it);
+      };
+    });
+
+    container.querySelectorAll("[data-expand]").forEach(btn => {
+      btn.onclick = () => {
+        const it = loadSnippets().find(x => String(x.id) === String(btn.dataset.expand));
+        if (it) openExpandModal(it);
+      };
+    });
+
+    container.querySelectorAll("[data-click-tag]").forEach(btn => {
+      btn.onclick = () => {
+        state.tagFilter = state.tagFilter === btn.dataset.clickTag ? "" : btn.dataset.clickTag;
+        renderSnippets();
       };
     });
 
@@ -1719,17 +1738,17 @@ DB.whenReady(() => {
         const it = loadSnippets().find(x => String(x.id) === String(btn.dataset.del));
         if (!it) return;
         const ok = await deleteSnippetDocs([it.id]);
-        if (ok) DB.toast("Snippet Deleted", `"${it.title}" was removed.`, 2200);
+        if (ok) DB.toast("Snippet Deleted", `"${it.title}" was removed.`, 2000);
       };
     });
   }
 
-  document.querySelectorAll(".sn-type-opt").forEach(btn => {
+  document.querySelectorAll("[data-kind]").forEach(btn => {
     btn.onclick = () => {
       state.selectedKind = btn.dataset.kind;
-      document.querySelectorAll(".sn-type-opt").forEach(b => b.classList.toggle("active", b === btn));
-      $("snippetBodyInput").classList.toggle("mono", state.selectedKind === "code");
-      $("snippetBodyInput").focus();
+      document.querySelectorAll("[data-kind]").forEach(b => b.classList.toggle("active", b === btn));
+      bodyInp.classList.toggle("mono", state.selectedKind === "code");
+      bodyInp.focus();
     };
   });
 
@@ -1738,7 +1757,7 @@ DB.whenReady(() => {
     await commitComposerSave();
   };
 
-  $("snippetBodyInput").addEventListener("keydown", async e => {
+  bodyInp.addEventListener("keydown", async e => {
     if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
       e.preventDefault();
       if (!(await ensureAccountAccess())) return;
@@ -1750,50 +1769,48 @@ DB.whenReady(() => {
   fileInput.onclick = e => e.stopPropagation();
 
   $("pickFilesBtn").onclick = e => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (DB.isGuest()) {
-      ensureAccountAccess();
-      return;
-    }
+    e.preventDefault(); e.stopPropagation();
+    if (DB.isGuest()) { ensureAccountAccess(); return; }
     fileInput.value = "";
     fileInput.click();
   };
 
   fileInput.onchange = e => {
-    const selected = e.target.files;
-    if (selected && selected.length) {
-      stageIncomingFiles(selected);
-    }
+    if (e.target.files && e.target.files.length) stageIncomingFiles(e.target.files);
   };
 
-  const unifiedBox = $("unifiedComposerBox");
-  ["dragenter", "dragover"].forEach(evName => {
-    unifiedBox.addEventListener(evName, e => {
-      e.preventDefault();
-      e.stopPropagation();
-      unifiedBox.classList.add("dragover");
-    });
+  const dropOverlay = $("snDropOverlay");
+  let dragDepth = 0;
+  window.addEventListener("dragenter", e => {
+    if (!e.dataTransfer || !Array.from(e.dataTransfer.types || []).includes("Files")) return;
+    e.preventDefault();
+    dragDepth++;
+    dropOverlay.classList.add("show");
+    captureBox.classList.add("dragover");
   });
-
-  ["dragleave", "drop"].forEach(evName => {
-    unifiedBox.addEventListener(evName, e => {
-      e.preventDefault();
-      e.stopPropagation();
-      unifiedBox.classList.remove("dragover");
-    });
+  window.addEventListener("dragover", e => {
+    if (!e.dataTransfer || !Array.from(e.dataTransfer.types || []).includes("Files")) return;
+    e.preventDefault();
   });
-
-  unifiedBox.addEventListener("drop", e => {
-    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
-      stageIncomingFiles(e.dataTransfer.files);
+  window.addEventListener("dragleave", () => {
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (dragDepth === 0) {
+      dropOverlay.classList.remove("show");
+      captureBox.classList.remove("dragover");
     }
+  });
+  window.addEventListener("drop", e => {
+    if (!e.dataTransfer || !e.dataTransfer.files || !e.dataTransfer.files.length) return;
+    e.preventDefault();
+    dragDepth = 0;
+    dropOverlay.classList.remove("show");
+    captureBox.classList.remove("dragover");
+    stageIncomingFiles(e.dataTransfer.files);
   });
 
   document.addEventListener("paste", async e => {
     const cd = e.clipboardData;
     if (!cd) return;
-
     const files = [];
     if (cd.items) {
       for (const item of cd.items) {
@@ -1818,9 +1835,10 @@ DB.whenReady(() => {
       if (pastedText && pastedText.trim()) {
         e.preventDefault();
         if (!(await ensureAccountAccess())) return;
-        const inp = $("snippetBodyInput");
-        inp.value = inp.value ? (inp.value + "\n" + pastedText) : pastedText;
-        inp.focus();
+        bodyInp.value = bodyInp.value ? (bodyInp.value + "\n" + pastedText) : pastedText;
+        autoResizeCapture();
+        syncCaptureOpen();
+        bodyInp.focus();
       }
     }
   });
@@ -1844,17 +1862,18 @@ DB.whenReady(() => {
       if (navigator.clipboard && navigator.clipboard.readText) {
         const txt = await navigator.clipboard.readText();
         if (txt && txt.trim()) {
-          const inp = $("snippetBodyInput");
-          inp.value = inp.value ? (inp.value + "\n" + txt) : txt;
-          inp.focus();
+          bodyInp.value = bodyInp.value ? (bodyInp.value + "\n" + txt) : txt;
+          autoResizeCapture();
+          syncCaptureOpen();
+          bodyInp.focus();
           return;
         }
       }
-      $("snippetBodyInput").focus();
-      DB.toast("Press ⌘V / Ctrl+V", "Your cursor is in the box—press Paste (⌘V / Ctrl+V).", 2600);
+      bodyInp.focus();
+      DB.toast("Press ⌘V / Ctrl+V", "Cursor is ready—paste directly into the bar.", 2400);
     } catch {
-      $("snippetBodyInput").focus();
-      DB.toast("Press ⌘V / Ctrl+V", "Your cursor is in the box—press Paste (⌘V / Ctrl+V).", 2600);
+      bodyInp.focus();
+      DB.toast("Press ⌘V / Ctrl+V", "Cursor is ready—paste directly into the bar.", 2400);
     }
   };
 
@@ -1876,7 +1895,7 @@ DB.whenReady(() => {
     if (!(await ensureAccountAccess())) return;
     const cur = loadSnippets();
     if (!cur.length) {
-      DB.toast("Already Empty", "There are no snippets to clear.", 2200);
+      DB.toast("Already Empty", "There are no snippets to clear.", 2000);
       return;
     }
     const pinnedCount = cur.filter(x => x.pinned).length;
@@ -1898,31 +1917,195 @@ DB.whenReady(() => {
         const unpinnedIds = cur.filter(x => !x.pinned).map(x => x.id);
         close();
         const ok = await deleteSnippetDocs(unpinnedIds);
-        if (ok) DB.toast("Cleared Unpinned Snippets", `Kept ${pinnedCount} pinned item${pinnedCount === 1 ? "" : "s"}.`, 2400);
+        if (ok) DB.toast("Cleared Unpinned", `Kept ${pinnedCount} pinned item${pinnedCount === 1 ? "" : "s"}.`, 2200);
       };
     }
     node.querySelector("#snClearAll").onclick = async () => {
       const allIds = cur.map(x => x.id);
       close();
       const ok = await deleteSnippetDocs(allIds);
-      if (ok) DB.toast("All Snippets Cleared", "All items have been removed.", 2400);
+      if (ok) DB.toast("All Snippets Cleared", "All items have been removed.", 2200);
     };
   };
 
   if (typeof DB.onLogin === "function") {
-    DB.onLogin(() => {
-      startLiveVaultSync(true);
-      focusComposerInput();
-    });
+    DB.onLogin(() => startLiveVaultSync(true));
   }
   document.addEventListener("p23sync", () => startLiveVaultSync(false));
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden && !DB.isGuest()) startLiveVaultSync(false);
   });
 
+
+  function readAndClearSharedPayload() {
+    return new Promise(resolve => {
+      if (!("indexedDB" in window)) { resolve(null); return; }
+      try {
+        const req = indexedDB.open("p23-share-target-db", 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains("shares")) db.createObjectStore("shares");
+        };
+        req.onsuccess = () => {
+          const db = req.result;
+          const tx = db.transaction("shares", "readwrite");
+          const store = tx.objectStore("shares");
+          const getReq = store.get("latest");
+          getReq.onsuccess = () => {
+            const val = getReq.result || null;
+            if (val) store.delete("latest");
+            resolve(val);
+          };
+          getReq.onerror = () => resolve(null);
+        };
+        req.onerror = () => resolve(null);
+      } catch {
+        resolve(null);
+      }
+    });
+  }
+
+  function cleanShareUrl() {
+    try {
+      const u = new URL(location.href);
+      ["shared", "shared_text", "shared_url", "shared_title", "share-target"].forEach(k => u.searchParams.delete(k));
+      history.replaceState({}, "", u.pathname + (u.search ? u.search : "") + u.hash);
+    } catch {}
+  }
+
+  function openIosClipboardShareModal() {
+    const node = document.createElement("div");
+    node.innerHTML = `
+      <h2>Save Shared Item</h2>
+      <p class="muted" style="font-size:.86rem;line-height:1.45;">Tap below to save the photo, link, or text you just shared from your iPhone into Snippet.</p>
+      <div class="actions">
+        <button type="button" class="ghost left" id="shClipCancel">Cancel</button>
+        <button type="button" class="primary" id="shClipSave">Save to Snippet</button>
+      </div>
+    `;
+    const close = DB.modal(node);
+    node.querySelector("#shClipCancel").onclick = close;
+    node.querySelector("#shClipSave").onclick = async () => {
+      close();
+      if (!(await ensureAccountAccess())) return;
+      try {
+        if (navigator.clipboard && navigator.clipboard.read) {
+          const items = await navigator.clipboard.read();
+          const files = [];
+          for (const ci of items) {
+            const imgType = ci.types.find(t => t.startsWith("image/"));
+            if (imgType) {
+              const blob = await ci.getType(imgType);
+              const ext = imgType.split("/")[1] || "png";
+              files.push(new File([blob], `shared-photo-${Date.now()}.${ext}`, { type: imgType }));
+            }
+          }
+          if (files.length) {
+            await stageIncomingFiles(files);
+            await commitComposerSave();
+            return;
+          }
+        }
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          const txt = (await navigator.clipboard.readText() || "").trim();
+          if (txt) {
+            bodyInp.value = txt;
+            await commitComposerSave();
+            return;
+          }
+        }
+        DB.toast("Paste Manually", "Tap the bar and press Paste to save your item.", 2600);
+      } catch {
+        DB.toast("Paste Manually", "Tap the bar and press Paste to save your item.", 2600);
+      }
+    };
+  }
+
+  let incomingShareHandled = false;
+  async function handleIncomingShare() {
+    if (incomingShareHandled) return;
+    const params = new URLSearchParams(location.search);
+    const sharedMode = params.get("shared");
+    const sharedText = (params.get("shared_text") || params.get("shared_url") || "").trim();
+    const sharedTitle = (params.get("shared_title") || "").trim();
+    if (!sharedMode && !sharedText) return;
+
+    incomingShareHandled = true;
+    cleanShareUrl();
+
+    if (!(await ensureAccountAccess())) return;
+
+    if (sharedMode === "1") {
+      const payload = await readAndClearSharedPayload();
+      if (!payload) return;
+      if (payload.title) $("snippetTitleInput").value = payload.title;
+      const combinedText = [payload.text, payload.url].filter(Boolean).join("\n").trim();
+      if (combinedText) bodyInp.value = combinedText;
+      if (Array.isArray(payload.files) && payload.files.length) {
+        const files = payload.files.map(f => new File([f.buffer], f.name, { type: f.type }));
+        await stageIncomingFiles(files);
+      }
+      if (state.stagedFiles.length || bodyInp.value.trim()) {
+        await commitComposerSave();
+      }
+      return;
+    }
+
+    if (sharedText) {
+      if (sharedTitle) $("snippetTitleInput").value = sharedTitle;
+      bodyInp.value = sharedText;
+      await commitComposerSave();
+      return;
+    }
+
+    if (sharedMode === "clipboard") {
+      openIosClipboardShareModal();
+    }
+  }
+
+  (function initHeroTitleHover() {
+    const row = document.querySelector(".sn-hero-row");
+    const titleEl = document.querySelector(".sn-hero-title");
+    if (!row || !titleEl) return;
+    const slots = [...titleEl.querySelectorAll(".sn-letter-slot")];
+    const clearWave = () => {
+      row.classList.remove("is-title-hovered");
+      slots.forEach(s => {
+        s.classList.remove("is-hot", "is-near", "is-far");
+        s.style.removeProperty("--tilt");
+      });
+    };
+    const applyWave = (activeIdx, relX) => {
+      row.classList.add("is-title-hovered");
+      row.style.setProperty("--mx", Math.round(relX * 100) + "%");
+      row.style.setProperty("--halo-dx", Math.round((relX - 0.5) * 48) + "px");
+      slots.forEach((s, i) => {
+        const d = Math.abs(i - activeIdx);
+        s.classList.toggle("is-hot", d === 0);
+        s.classList.toggle("is-near", d === 1);
+        s.classList.toggle("is-far", d === 2);
+        if (d === 0) s.style.setProperty("--tilt", (i % 2 === 0 ? -3.2 : 3.2) + "deg");
+        else if (d === 1) s.style.setProperty("--tilt", (i < activeIdx ? -1.4 : 1.4) + "deg");
+        else s.style.removeProperty("--tilt");
+      });
+    };
+    titleEl.addEventListener("mousemove", e => {
+      const r = titleEl.getBoundingClientRect();
+      const relX = Math.max(0, Math.min(1, (e.clientX - r.left) / (r.width || 1)));
+      let bestIdx = 0, bestDist = Infinity;
+      slots.forEach((s, i) => {
+        const sr = s.getBoundingClientRect();
+        const dist = Math.abs(e.clientX - (sr.left + sr.width / 2));
+        if (dist < bestDist) { bestDist = dist; bestIdx = i; }
+      });
+      applyWave(bestIdx, relX);
+    });
+    titleEl.addEventListener("mouseleave", clearWave);
+  })();
+
   startLiveVaultSync(true);
   renderSnippets();
-  focusComposerInput();
+  handleIncomingShare();
 });
 </script>
 </body>
