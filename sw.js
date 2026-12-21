@@ -1,4 +1,4 @@
-const CACHE = "project23-v1";
+const CACHE = "project23-v2.0";
 const SHELL = [
   "./",
   "index.html",
@@ -24,7 +24,7 @@ const SHELL = [
   "pages/todo.html",
   "pages/focus.html",
   "pages/timeUntil.html",
-  "pages/schedule.html",
+  "pages/blocks.html",
   "pages/goals.html",
   "pages/watchlist.html",
   "pages/weather.html",
@@ -291,9 +291,59 @@ self.addEventListener("push", e => {
   );
 });
 
+
+const SHARE_DB_NAME = "p23-share-target-db";
+const SHARE_STORE_NAME = "shares";
+
+function saveSharedPayload(payload) {
+  return new Promise((resolve) => {
+    try {
+      const req = indexedDB.open(SHARE_DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(SHARE_STORE_NAME)) {
+          db.createObjectStore(SHARE_STORE_NAME);
+        }
+      };
+      req.onsuccess = () => {
+        const db = req.result;
+        const tx = db.transaction(SHARE_STORE_NAME, "readwrite");
+        tx.objectStore(SHARE_STORE_NAME).put(payload, "latest");
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+      };
+      req.onerror = () => resolve(false);
+    } catch {
+      resolve(false);
+    }
+  });
+}
+
 self.addEventListener("fetch", e => {
-  if (e.request.method !== "GET") return;
   const u = new URL(e.request.url);
+  if (e.request.method === "POST" && u.origin === location.origin && u.searchParams.get("share-target") === "1") {
+    e.respondWith((async () => {
+      try {
+        const form = await e.request.formData();
+        const title = String(form.get("title") || "").trim();
+        const text = String(form.get("text") || "").trim();
+        const url = String(form.get("url") || "").trim();
+        const rawFiles = form.getAll("media").filter(f => f && typeof f.arrayBuffer === "function" && f.size > 0);
+        const files = await Promise.all(rawFiles.map(async f => ({
+          name: f.name || `shared-${Date.now()}`,
+          type: f.type || "application/octet-stream",
+          size: f.size || 0,
+          buffer: await f.arrayBuffer()
+        })));
+        await saveSharedPayload({ title, text, url, files, ts: Date.now() });
+      } catch (err) {
+        console.warn("[SW] Share target error:", err);
+      }
+      return Response.redirect("./pages/snippet.html?shared=1", 303);
+    })());
+    return;
+  }
+  if (e.request.method !== "GET") return;
   if (
     u.origin !== location.origin ||
     u.pathname.startsWith("/__/auth/") ||
