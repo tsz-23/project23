@@ -23,1344 +23,717 @@
 <script src="js/core.js"></script>
 <style>
   :root {
-    --apple-ease: cubic-bezier(0.22, 1, 0.36, 1);
-    --apple-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-    --glass-surface: color-mix(in srgb, var(--card-solid) 82%, transparent);
-    --glass-elevated: color-mix(in srgb, var(--card-2) 90%, transparent);
-    --glass-border: color-mix(in srgb, var(--text) 10%, var(--line));
-    --glass-spec: inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+    --apple-ease: cubic-bezier(0.25, 1, 0.5, 1);
+    --apple-spring: cubic-bezier(0.32, 0.72, 0, 1);
+    --apple-snappy: cubic-bezier(0.2, 0.9, 0.3, 1);
+    --bd-card: var(--card);
+    --bd-elev: color-mix(in srgb, var(--card-2) 76%, var(--card-solid));
+    --bd-border: color-mix(in srgb, var(--text) 10%, var(--line));
+    --bd-rim: inset 0 1px 0 rgba(255, 255, 255, 0.11);
     --bd-pink: var(--accent);
     --bd-gold: #ff9f0a;
     --bd-green: #30d158;
-    --bd-blue: #0a84ff;
-    --bd-purple: #bf5af2;
+  }
+  [data-theme="light"] {
+    --bd-card: rgba(255, 253, 247, 0.96);
+    --bd-elev: rgba(244, 238, 217, 0.58);
+    --bd-border: rgba(34, 31, 26, 0.085);
+    --bd-rim: inset 0 1px 0 rgba(255, 255, 255, 0.92);
   }
 
-  html,
-  body,
-  body[data-page="birthday"] * {
+  html, body, body[data-page="birthday"] * {
     scrollbar-width: thin;
-    scrollbar-color: color-mix(in srgb, var(--text) 22%, transparent) transparent;
+    scrollbar-color: color-mix(in srgb, var(--text) 20%, transparent) transparent;
   }
-  ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-  }
-  ::-webkit-scrollbar-track {
-    background: transparent;
-    border-radius: 999px;
-  }
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb {
-    background: color-mix(in srgb, var(--text) 20%, transparent);
-    border-radius: 999px;
-    border: 2px solid transparent;
-    background-clip: padding-box;
+    background: color-mix(in srgb, var(--text) 18%, transparent);
+    border-radius: 999px; border: 2px solid transparent; background-clip: padding-box;
   }
-  ::-webkit-scrollbar-thumb:hover {
-    background: color-mix(in srgb, var(--accent) 62%, var(--text) 20%);
-    border: 2px solid transparent;
-    background-clip: padding-box;
-  }
+  ::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--accent) 55%, var(--text) 20%); background-clip: padding-box; }
 
-  main {
-    max-width: 1180px;
-    width: 100%;
-    box-sizing: border-box;
-    margin: 0 auto;
-    padding: 1.1rem 1rem 4.5rem;
-    overflow-x: clip;
+  main { max-width: 1120px; margin: 0 auto; padding: 1.5rem 1rem 6.2rem; }
+
+  @keyframes bdFadeUp {
+    from { opacity: 0; transform: translate3d(0, 10px, 0); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes bdPopIn {
+    from { opacity: 0; transform: translate3d(0, -6px, 0) scale(0.96); }
+    to { opacity: 1; transform: none; }
   }
 
   .pagetitle {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
+    display: flex !important; flex-direction: column !important; align-items: center !important;
     justify-content: center !important;
-    text-align: center;
-    margin: 1.2rem auto 1.35rem;
-    padding: 0 1rem;
-    gap: 0.42rem;
+    text-align: center; margin: 0.55rem auto 1.45rem; padding: 0 1rem; gap: 0.4rem;
   }
-  .pagetitle h1 {
-    display: block;
-    width: 100%;
-    font-family: var(--display);
-    font-size: clamp(2.3rem, 7.5vw, 4.1rem);
-    font-weight: 800;
-    letter-spacing: 0.05em;
-    line-height: 1.06;
-    background: linear-gradient(135deg, var(--text) 25%, var(--accent) 68%, var(--accent3, var(--accent2)) 100%);
-    background-clip: text;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    text-shadow: 0 10px 30px rgba(108, 92, 231, 0.28);
-    margin: 0;
+  .bd-hero-row {
+    position: relative;
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.85rem;
   }
-  .pagetitle .badge-row-wrap {
-    display: flex;
-    justify-content: center;
-    width: 100%;
-  }
-  .pagetitle .badge-sub {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    padding: 0.3rem 0.9rem;
-    background: color-mix(in srgb, var(--accent) 15%, transparent);
-    border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
+  .bd-hero-halo {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 360px;
+    height: 88px;
+    transform: translate(-50%, -50%) scale(0.6);
     border-radius: 999px;
-    font-family: var(--mono);
-    font-size: 0.74rem;
-    color: var(--accent3, var(--accent));
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+    background: radial-gradient(ellipse at center, color-mix(in srgb, var(--accent) 34%, transparent) 0%, color-mix(in srgb, var(--accent2) 16%, transparent) 48%, transparent 74%);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 0;
+    animation: bdHaloBloom 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.12s forwards;
   }
-  .pagetitle .badge-sub svg {
-    width: 14px;
-    height: 14px;
+  .bd-hero-icon {
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+    width: 50px; height: 50px; border-radius: 16px; flex-shrink: 0;
+    display: grid; place-items: center;
+    background: linear-gradient(145deg, var(--accent) 0%, var(--accent2) 100%);
+    color: var(--on-accent, #fff);
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.45),
+      0 12px 28px -8px color-mix(in srgb, var(--accent) 60%, transparent),
+      0 2px 8px rgba(0, 0, 0, 0.24);
+    animation: bdIconPop 0.72s cubic-bezier(0.22, 1.38, 0.36, 1) 0.04s both;
+    transition: transform 0.3s cubic-bezier(0.22, 1.38, 0.36, 1), box-shadow 0.28s ease;
   }
-  .pagetitle p {
-    margin: 0.15rem auto 0;
-    color: var(--muted);
-    font-size: clamp(0.9rem, 1.7vw, 1.02rem);
-    max-width: 600px;
-    line-height: 1.5;
+  .bd-hero-icon::after {
+    content: "";
+    position: absolute;
+    inset: -35% -70%;
+    background: linear-gradient(108deg, transparent 34%, rgba(255, 255, 255, 0.62) 50%, transparent 66%);
+    transform: translateX(-130%);
+    animation: bdSheenSweep 0.82s cubic-bezier(0.25, 1, 0.5, 1) 0.46s forwards;
+    pointer-events: none;
+  }
+  .bd-hero-icon:hover { transform: scale(1.08) rotate(-4deg); }
+  .bd-hero-icon svg { width: 25px; height: 25px; position: relative; z-index: 1; }
+  .bd-hero-icon svg path, .bd-hero-icon svg rect, .bd-hero-icon svg polyline, .bd-hero-icon svg line {
+    stroke-dasharray: 84;
+    stroke-dashoffset: 84;
+    animation: bdSvgDraw 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.24s forwards;
   }
 
-  .bd-shell {
-    display: flex;
+  .bd-title-wrap {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
     flex-direction: column;
-    gap: 1.15rem;
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-    box-sizing: border-box;
+    align-items: flex-start;
   }
+  .pagetitle h1.bd-hero-title {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    font-family: var(--display);
+    font-size: clamp(2.0rem, 5.0vw, 3.15rem);
+    font-weight: 800;
+    letter-spacing: 0.015em;
+    line-height: 1.04;
+    margin: 0;
+    padding: 0.04em 0.02em;
+    cursor: default;
+  }
+  .bd-letter-slot {
+    display: inline-block;
+    overflow: hidden;
+    padding: 0.14em 0.015em 0.08em;
+    margin: -0.14em 0 -0.08em;
+    transition: transform 0.32s cubic-bezier(0.22, 1.45, 0.36, 1), filter 0.24s ease;
+    will-change: transform;
+  }
+  .bd-letter-space {
+    display: inline-block;
+    width: 0.26em;
+  }
+  .bd-letter-slot.is-hot {
+    transform: translateY(-8px) scale(1.13) rotateZ(var(--tilt, -3deg));
+    filter: drop-shadow(0 8px 14px color-mix(in srgb, var(--accent) 55%, transparent));
+  }
+  .bd-letter-slot.is-near {
+    transform: translateY(-4px) scale(1.055) rotateZ(var(--tilt, 1.2deg));
+    filter: drop-shadow(0 4px 8px color-mix(in srgb, var(--accent) 30%, transparent));
+  }
+  .bd-letter-slot.is-far {
+    transform: translateY(-1.5px) scale(1.015);
+  }
+  .bd-hero-row.is-title-hovered .bd-hero-icon {
+    transform: scale(1.07) rotate(-5deg);
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.52),
+      0 14px 32px -6px color-mix(in srgb, var(--accent) 72%, transparent),
+      0 2px 8px rgba(0, 0, 0, 0.26);
+  }
+  .bd-hero-row.is-title-hovered .bd-hero-halo {
+    opacity: 0.62 !important;
+    transform: translate(calc(-50% + var(--halo-dx, 0px)), -50%) scale(1.14) !important;
+    transition: transform 0.22s ease-out, opacity 0.25s ease;
+  }
+  .bd-letter {
+    position: relative;
+    display: inline-block;
+    transform-origin: center 85%;
+    background: linear-gradient(130deg, var(--text) 6%, color-mix(in srgb, var(--accent) 82%, var(--text)) 50%, var(--accent2) 96%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    opacity: 0;
+    transform: translateY(118%) rotateZ(9deg) scaleY(1.26) scaleX(0.84);
+    animation: bdLetterKinetic 0.68s cubic-bezier(0.2, 1.34, 0.36, 1) calc(var(--i, 0) * 34ms + 80ms) forwards;
+  }
+  .bd-letter::after {
+    content: attr(data-ch);
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(108deg, transparent 22%, rgba(255, 255, 255, 0.96) 46%, color-mix(in srgb, var(--accent) 92%, #fff) 54%, transparent 74%);
+    background-size: 280% 100%;
+    background-position: 130% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    opacity: 0;
+    pointer-events: none;
+    animation: bdLetterGlint 0.78s cubic-bezier(0.25, 1, 0.5, 1) calc(var(--i, 0) * 26ms + 440ms) forwards;
+  }
+  [data-theme="light"] .bd-letter {
+    background: linear-gradient(130deg, var(--text) 6%, var(--accent) 54%, var(--accent2) 96%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .bd-title-underline {
+    position: relative;
+    height: 3px;
+    width: 100%;
+    margin-top: 2px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent) 0%, var(--accent2) 68%, transparent 100%);
+    transform-origin: left center;
+    transform: scaleX(0);
+    opacity: 0;
+    animation: bdUnderlineIn 0.64s cubic-bezier(0.22, 1, 0.36, 1) 0.42s forwards;
+    transition: filter 0.25s ease, height 0.22s ease;
+  }
+  .bd-hero-row.is-title-hovered .bd-title-underline {
+    background: radial-gradient(circle at var(--mx, 50%) 50%, #fff 0%, var(--accent) 28%, var(--accent2) 72%, transparent 100%);
+    filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 70%, transparent));
+  }
+
+  @keyframes bdHaloBloom {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.55); }
+    45% { opacity: 0.65; transform: translate(-50%, -50%) scale(1.06); }
+    100% { opacity: 0.28; transform: translate(-50%, -50%) scale(1); }
+  }
+  @keyframes bdIconPop {
+    0% { opacity: 0; transform: scale(0.35) rotate(-22deg) translateY(14px); }
+    58% { opacity: 1; transform: scale(1.09) rotate(4deg) translateY(-2px); }
+    100% { opacity: 1; transform: scale(1) rotate(0deg) translateY(0); }
+  }
+  @keyframes bdSvgDraw {
+    to { stroke-dashoffset: 0; }
+  }
+  @keyframes bdSheenSweep {
+    from { transform: translateX(-130%); }
+    to { transform: translateX(140%); }
+  }
+  @keyframes bdLetterKinetic {
+    0% { opacity: 0; transform: translateY(118%) rotateZ(9deg) scaleY(1.26) scaleX(0.84); }
+    62% { opacity: 1; transform: translateY(-8%) rotateZ(-1.8deg) scaleY(0.95) scaleX(1.03); }
+    100% { opacity: 1; transform: translateY(0) rotateZ(0deg) scaleY(1) scaleX(1); }
+  }
+  @keyframes bdLetterGlint {
+    0% { opacity: 0; background-position: 130% 0; }
+    18% { opacity: 0.95; }
+    82% { opacity: 0.9; }
+    100% { opacity: 0; background-position: -90% 0; }
+  }
+  @keyframes bdUnderlineIn {
+    0% { transform: scaleX(0); opacity: 0; }
+    100% { transform: scaleX(1); opacity: 0.92; }
+  }
+
+  @media (max-width: 520px) {
+    .pagetitle { margin: 0.35rem auto 1.05rem; gap: 0.35rem; }
+    .bd-hero-row { gap: 0.62rem; }
+    .bd-hero-icon { width: 38px; height: 38px; border-radius: 11px; }
+    .bd-hero-icon svg { width: 20px; height: 20px; }
+    .pagetitle h1.bd-hero-title { font-size: clamp(1.38rem, 6.0vw, 1.95rem); white-space: nowrap; }
+  }
+
+  .bd-shell { display: flex; flex-direction: column; gap: 1.15rem; width: 100%; }
 
   .apple-panel {
-    background: var(--glass-surface);
-    backdrop-filter: blur(28px) saturate(185%);
-    -webkit-backdrop-filter: blur(28px) saturate(185%);
-    border: 1px solid var(--glass-border);
-    box-shadow: var(--glass-spec), 0 18px 42px -18px rgba(0, 0, 0, 0.35);
+    position: relative;
+    background: var(--bd-card);
+    border: 1px solid var(--bd-border);
+    box-shadow: var(--bd-rim), 0 2px 6px rgba(0, 0, 0, 0.05), 0 12px 28px -16px rgba(0, 0, 0, 0.3);
     border-radius: 26px;
-    padding: 1.25rem;
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-    box-sizing: border-box;
-    overflow: hidden;
+    padding: clamp(1.1rem, 2.4vw, 1.45rem);
+    display: flex; flex-direction: column; gap: 1rem;
+    animation: bdFadeUp 0.38s var(--apple-spring) both;
+  }
+  :is([data-theme="space"], [data-theme="aurora"], [data-theme="sunset"]) .apple-panel {
+    background: color-mix(in srgb, var(--card-solid) 86%, transparent);
+  }
+  [data-theme="light"] .apple-panel {
+    box-shadow: var(--bd-rim), 0 2px 5px rgba(48, 38, 20, 0.04), 0 10px 24px -12px rgba(48, 38, 20, 0.09);
   }
 
-  .bd-alert-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.85rem;
-    flex-wrap: wrap;
-    padding: 0.85rem 1.05rem;
-    border-radius: 18px;
-    background: color-mix(in srgb, var(--bd-pink) 8%, var(--glass-elevated));
-    border: 1px solid color-mix(in srgb, var(--bd-pink) 26%, var(--line));
+  .bd-summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.72rem; }
+  .bd-stat {
+    padding: 0.88rem 1.05rem; border-radius: 18px;
+    background: var(--bd-elev); border: 1px solid var(--bd-border); box-shadow: var(--bd-rim);
+    display: flex; flex-direction: column; gap: 0.18rem; min-width: 0;
+    transition: transform 0.2s var(--apple-spring), border-color 0.18s;
   }
-  .bd-alert-info {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    min-width: 0;
-    flex: 1 1 200px;
+  .bd-stat:hover { transform: translate3d(0, -1.5px, 0); border-color: color-mix(in srgb, var(--text) 16%, var(--bd-border)); }
+  .bd-stat b {
+    font-family: var(--display); font-size: clamp(1.15rem, 2.1vw, 1.55rem); font-weight: 800;
+    line-height: 1.15; letter-spacing: -0.02em; color: var(--text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums;
   }
-  .bd-alert-ic {
-    width: 42px;
-    height: 42px;
-    border-radius: 13px;
-    background: color-mix(in srgb, var(--bd-pink) 16%, var(--card-solid));
-    border: 1px solid color-mix(in srgb, var(--bd-pink) 36%, transparent);
-    color: var(--bd-pink);
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
+  .bd-stat.accent b { color: var(--accent); }
+  .bd-stat.gold b { color: var(--bd-gold); }
+  .bd-stat span { font-size: 0.72rem; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .bd-notif-banner {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+    padding: 0.68rem 0.95rem; border-radius: 16px;
+    background: color-mix(in srgb, var(--bd-gold) 10%, var(--bd-elev));
+    border: 1px solid color-mix(in srgb, var(--bd-gold) 28%, var(--bd-border));
+    font-size: 0.8rem; flex-wrap: wrap;
   }
-  .bd-alert-ic svg {
-    width: 21px;
-    height: 21px;
-  }
-  .bd-alert-txt {
-    display: flex;
-    flex-direction: column;
-    gap: 0.14rem;
-    min-width: 0;
-  }
-  .bd-alert-txt b {
-    font-family: var(--display);
-    font-size: 0.94rem;
-    line-height: 1.3;
-    color: var(--text);
-    display: flex;
-    align-items: flex-start;
-    gap: 0.48rem;
-    flex-wrap: nowrap;
-  }
-  .bd-alert-txt b span {
-    min-width: 0;
-    flex: 1;
-  }
-  .bd-status-dot {
-    width: 8px;
-    height: 8px;
-    margin-top: 0.34rem;
-    flex-shrink: 0;
-    border-radius: 50%;
-    background: var(--bd-green);
-    box-shadow: 0 0 10px rgba(48, 209, 88, 0.55);
-    display: inline-block;
-  }
-  .bd-status-dot.warn {
-    background: var(--bd-gold);
-    box-shadow: 0 0 10px rgba(255, 159, 10, 0.55);
-  }
-  .bd-alert-txt span {
-    font-size: 0.78rem;
-    color: var(--muted);
-  }
-  .bd-alert-actions {
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
-    flex-wrap: wrap;
-  }
+  .bd-notif-banner[hidden] { display: none !important; }
+  .bd-notif-banner-l { display: flex; align-items: center; gap: 0.55rem; color: var(--text); min-width: 0; }
+  .bd-notif-banner-l svg { width: 16px; height: 16px; color: var(--bd-gold); flex: none; }
 
   .bd-btn {
-    border: 1px solid var(--glass-border);
-    background: var(--glass-elevated);
-    color: var(--text);
-    font-family: var(--font);
-    font-size: 0.81rem;
-    font-weight: 600;
-    padding: 0 0.9rem;
-    height: 38px;
-    min-height: 38px;
-    border-radius: 999px;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    cursor: pointer;
-    box-shadow: var(--glass-spec);
-    transition: all 0.18s var(--apple-ease);
-    text-decoration: none;
-    white-space: nowrap;
+    height: 38px; min-height: 38px; padding: 0 0.95rem; border-radius: 999px;
+    font-size: 0.81rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.38rem;
+    background: var(--card-solid); border: 1px solid var(--bd-border); color: var(--text);
+    cursor: pointer; white-space: nowrap;
+    transition: transform 0.14s var(--apple-snappy), border-color 0.18s, filter 0.16s;
   }
-  .bd-btn:hover {
-    border-color: var(--bd-pink);
-    background: color-mix(in srgb, var(--bd-pink) 12%, var(--card-solid));
-    transform: translateY(-1px);
-  }
+  .bd-btn:hover { border-color: color-mix(in srgb, var(--accent) 48%, var(--bd-border)); transform: translate3d(0, -1px, 0); }
+  .bd-btn:active { transform: scale(0.96); }
   .bd-btn.primary {
     background: linear-gradient(135deg, var(--accent), var(--accent2));
-    color: #fff;
-    border-color: transparent;
-    font-weight: 700;
-    box-shadow: 0 8px 20px -6px color-mix(in srgb, var(--accent) 48%, transparent);
-  }
-  .bd-btn.primary:hover {
-    filter: brightness(1.06);
-  }
-  .bd-btn svg {
-    width: 15px;
-    height: 15px;
-    flex-shrink: 0;
-  }
-
-  .bd-entry-box {
-    background: var(--glass-elevated);
-    border: 1px solid var(--line);
-    border-radius: 20px;
-    padding: 1.05rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.8rem;
-  }
-  .bd-entry-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-  }
-  .bd-entry-head b {
-    font-family: var(--display);
-    font-size: 0.95rem;
-    color: var(--text);
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-  }
-  .bd-tz-presets {
-    display: flex;
-    align-items: center;
-    gap: 0.32rem;
-    flex-wrap: wrap;
-  }
-  .bd-tz-chip {
-    border: 1px solid var(--line);
-    background: color-mix(in srgb, var(--card-solid) 65%, transparent);
-    color: var(--muted);
-    font-size: 0.72rem;
-    font-weight: 600;
-    padding: 0.22rem 0.62rem;
-    min-height: 28px;
-    border-radius: 999px;
-    cursor: pointer;
-    transition: all 0.15s;
-  }
-  .bd-tz-chip:hover {
-    color: var(--text);
-    border-color: var(--bd-pink);
-    transform: none;
-  }
-  .bd-tz-chip.active {
-    background: color-mix(in srgb, var(--bd-pink) 18%, var(--card-solid));
-    border-color: var(--bd-pink);
-    color: var(--text);
-    font-weight: 700;
-  }
-
-  .bd-entry-grid {
-    display: grid;
-    grid-template-columns: 1.15fr 0.95fr 1.55fr 1.35fr;
-    gap: 0.7rem;
-    align-items: end;
-  }
-  .bd-entry-bottom-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    flex-wrap: wrap;
-    padding-top: 0.25rem;
-    border-top: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
-  }
-  .bd-entry-bottom-left {
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
-    flex-wrap: wrap;
-    flex: 1 1 200px;
-    min-width: 0;
-    max-width: 100%;
-  }
-  .bd-presets-lbl {
-    font-family: var(--mono);
-    font-size: 0.68rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--muted);
-    margin-right: 0.15rem;
-  }
-  .bd-field {
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-    min-width: 0;
-  }
-  .bd-field label {
-    font-size: 0.72rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--muted);
-    margin: 0;
-  }
-  .bd-field input[type="text"] {
-    width: 100%;
-    max-width: 100%;
-    box-sizing: border-box;
-    height: 42px;
-    border-radius: 13px;
-    padding: 0 0.8rem;
-    font-size: 0.86rem;
-    background: var(--card-solid);
-    border: 1px solid var(--line);
-    color: var(--text);
-  }
-  .bd-field input[type="text"]:focus {
-    border-color: var(--bd-pink);
-    outline: none;
-  }
-
-  .bd-date-input-wrap {
-    position: relative;
-    display: flex;
-    align-items: center;
-    width: 100%;
-  }
-  .bd-date-input-wrap input[type="text"] {
-    width: 100%;
-    padding-right: 2.4rem !important;
-    font-family: var(--mono);
-    font-size: 0.83rem;
-  }
-  .bd-cal-btn {
-    position: absolute;
-    right: 5px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 31px;
-    height: 31px;
-    min-width: 31px;
-    min-height: 31px;
-    padding: 0;
-    border-radius: 9px;
-    border: 1px solid transparent;
-    background: color-mix(in srgb, var(--bd-pink) 13%, transparent);
-    color: var(--bd-pink);
-    display: inline-grid;
-    place-items: center;
-    cursor: pointer;
-    transition: all 0.16s var(--apple-ease);
-  }
-  .bd-cal-btn:hover {
-    background: color-mix(in srgb, var(--bd-pink) 24%, var(--card-solid));
-    border-color: color-mix(in srgb, var(--bd-pink) 42%, var(--line));
-    color: var(--text);
-    transform: translateY(-50%) scale(1.04);
-  }
-  .bd-cal-btn svg {
-    width: 15px;
-    height: 15px;
-  }
-
-  .bd-tz-select-wrap {
-    position: relative;
-    width: 100%;
-  }
-  .bd-tz-trigger {
-    width: 100%;
-    height: 42px;
-    min-height: 42px;
-    padding: 0 0.75rem 0 0.85rem;
-    border-radius: 13px;
-    background: var(--card-solid);
-    border: 1px solid var(--line);
-    color: var(--text);
-    font-family: var(--font);
-    font-size: 0.83rem;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.45rem;
-    cursor: pointer;
-    text-align: left;
-    transition: border-color 0.16s, background 0.16s;
-  }
-  .bd-tz-trigger:hover,
-  .bd-tz-trigger[aria-expanded="true"] {
-    border-color: var(--bd-pink);
-    transform: none;
-  }
-  .bd-tz-trigger-main {
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
-    min-width: 0;
-    flex: 1;
-    overflow: hidden;
-  }
-  .bd-tz-trigger-lbl {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .bd-tz-trigger-sub {
-    font-family: var(--mono);
-    font-size: 0.69rem;
-    color: var(--bd-pink);
-    background: color-mix(in srgb, var(--bd-pink) 13%, transparent);
-    padding: 0.12rem 0.45rem;
-    border-radius: 999px;
-    flex-shrink: 0;
-  }
-  .bd-tz-trigger svg {
-    width: 14px;
-    height: 14px;
-    color: var(--muted);
-    flex-shrink: 0;
-    transition: transform 0.2s var(--apple-ease);
-  }
-  .bd-tz-trigger[aria-expanded="true"] svg {
-    transform: rotate(180deg);
-    color: var(--bd-pink);
-  }
-
-  .bd-live-preview {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    flex-wrap: wrap;
-    padding: 0.62rem 0.88rem;
-    border-radius: 13px;
-    background: color-mix(in srgb, var(--card-solid) 75%, transparent);
-    border: 1px dashed color-mix(in srgb, var(--bd-pink) 35%, var(--line));
-    font-size: 0.79rem;
-    color: var(--muted);
-    line-height: 1.45;
-  }
-  .bd-live-preview b {
-    color: var(--text);
-  }
-  .bd-live-preview .bd-prev-highlight {
-    font-family: var(--mono);
-    font-size: 0.74rem;
-    font-weight: 700;
-    color: var(--bd-pink);
-    background: color-mix(in srgb, var(--bd-pink) 13%, transparent);
-    padding: 0.2rem 0.6rem;
-    border-radius: 12px;
-    max-width: 100%;
-    box-sizing: border-box;
-    white-space: normal;
-    word-break: break-word;
-  }
-
-  .bd-pop {
-    position: fixed;
-    z-index: 10060;
-    border-radius: 20px;
-    background: color-mix(in srgb, var(--card-solid) 95%, transparent);
-    backdrop-filter: blur(28px) saturate(190%);
-    -webkit-backdrop-filter: blur(28px) saturate(190%);
-    border: 1px solid color-mix(in srgb, var(--text) 14%, var(--line));
-    box-shadow: 0 22px 54px -12px rgba(0, 0, 0, 0.52), var(--glass-spec);
-    animation: bdPopIn 0.18s var(--apple-spring);
-    user-select: none;
-  }
-  @keyframes bdPopIn {
-    from { opacity: 0; transform: translateY(-6px) scale(0.96); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-  }
-
-  .bd-cal-pop {
-    width: 292px;
-    padding: 0.85rem;
-  }
-  .bd-cal-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.4rem;
-    margin-bottom: 0.6rem;
-  }
-  .bd-cal-title {
-    font-family: var(--display);
-    font-size: 0.92rem;
-    font-weight: 800;
-    color: var(--text);
-  }
-  .bd-cal-nav {
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
-  }
-  .bd-cal-nav-btn {
-    width: 28px;
-    height: 28px;
-    min-width: 28px;
-    min-height: 28px;
-    padding: 0;
-    border-radius: 9px;
-    border: 1px solid var(--line);
-    background: var(--glass-elevated);
-    color: var(--text);
-    display: inline-grid;
-    place-items: center;
-    cursor: pointer;
-  }
-  .bd-cal-nav-btn:hover {
-    border-color: var(--bd-pink);
-    color: var(--bd-pink);
-    transform: none;
-  }
-  .bd-cal-nav-btn svg {
-    width: 14px;
-    height: 14px;
-  }
-  .bd-cal-weekdays {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    text-align: center;
-    font-family: var(--mono);
-    font-size: 0.66rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 0.32rem;
-  }
-  .bd-cal-grid {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 3px;
-  }
-  .bd-cal-day {
-    height: 34px;
-    min-height: 34px;
-    padding: 0;
-    border-radius: 10px;
-    border: 1px solid transparent;
-    background: transparent;
-    color: var(--text);
-    font-family: var(--mono);
-    font-size: 0.78rem;
-    font-weight: 600;
-    display: grid;
-    place-items: center;
-    cursor: pointer;
-    transition: all 0.14s;
-  }
-  .bd-cal-day:hover {
-    background: color-mix(in srgb, var(--bd-pink) 16%, transparent);
-    border-color: color-mix(in srgb, var(--bd-pink) 35%, transparent);
-    transform: none;
-  }
-  .bd-cal-day.is-out {
-    color: var(--muted);
-    opacity: 0.4;
-  }
-  .bd-cal-day.is-today {
-    border-color: var(--bd-pink);
-    color: var(--bd-pink);
-    font-weight: 800;
-  }
-  .bd-cal-day.is-selected {
-    background: linear-gradient(135deg, var(--accent), var(--accent2)) !important;
-    color: #fff !important;
-    border-color: transparent !important;
-    font-weight: 800;
-    box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 42%, transparent);
-  }
-  .bd-cal-year-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    margin-top: 0.6rem;
-    padding-top: 0.55rem;
-    border-top: 1px solid var(--line);
-    font-size: 0.75rem;
-    color: var(--muted);
-  }
-  .bd-cal-year-inp {
-    width: 86px !important;
-    height: 28px !important;
-    min-height: 28px !important;
-    padding: 0 0.45rem !important;
-    border-radius: 8px !important;
-    font-family: var(--mono);
-    font-size: 0.76rem !important;
-    text-align: center;
-    background: var(--glass-elevated) !important;
-    border: 1px solid var(--line) !important;
-    color: var(--text) !important;
-  }
-  .bd-cal-foot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-top: 0.55rem;
-    padding-top: 0.5rem;
-    border-top: 1px solid var(--line);
-  }
-  .bd-cal-foot-btn {
-    height: 28px;
-    min-height: 28px;
-    padding: 0 0.65rem;
-    border-radius: 8px;
-    font-size: 0.74rem;
-    font-weight: 700;
-    border: 1px solid var(--line);
-    background: var(--glass-elevated);
-    color: var(--text);
-    cursor: pointer;
-  }
-  .bd-cal-foot-btn.today {
-    color: var(--bd-pink);
-    border-color: color-mix(in srgb, var(--bd-pink) 35%, var(--line));
-  }
-  .bd-cal-foot-btn:hover {
-    border-color: var(--bd-pink);
-    transform: none;
-  }
-
-  .bd-tz-pop {
-    width: min(380px, calc(100vw - 16px));
-    padding: 0.65rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.45rem;
-  }
-  .bd-tz-search {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    height: 36px;
-    padding: 0 0.68rem;
-    border-radius: 11px;
-    background: var(--glass-elevated);
-    border: 1px solid var(--line);
-  }
-  .bd-tz-search svg {
-    width: 14px;
-    height: 14px;
-    color: var(--muted);
-    flex-shrink: 0;
-  }
-  .bd-tz-search input {
-    flex: 1;
-    min-width: 0;
-    border: 0 !important;
-    background: transparent !important;
-    box-shadow: none !important;
-    padding: 0 !important;
-    font-size: 0.8rem;
-    color: var(--text);
-  }
-  .bd-tz-search input:focus {
-    outline: none;
-  }
-  .bd-tz-list {
-    max-height: 270px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding-right: 2px;
-  }
-  .bd-tz-item {
-    width: 100%;
-    padding: 0.48rem 0.62rem;
-    border-radius: 11px;
-    border: 0;
-    background: transparent;
-    color: var(--text);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    cursor: pointer;
-    text-align: left;
-    transition: background 0.14s;
-  }
-  .bd-tz-item:hover {
-    background: color-mix(in srgb, var(--bd-pink) 13%, transparent);
-    transform: none;
-  }
-  .bd-tz-item.active {
-    background: color-mix(in srgb, var(--bd-pink) 20%, transparent);
-  }
-  .bd-tz-item-left {
-    display: flex;
-    flex-direction: column;
-    gap: 0.08rem;
-    min-width: 0;
-    flex: 1;
-  }
-  .bd-tz-item-left b {
-    font-size: 0.8rem;
-    font-weight: 700;
-    color: var(--text);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .bd-tz-item-left span {
-    font-family: var(--mono);
-    font-size: 0.68rem;
-    color: var(--muted);
-  }
-  .bd-tz-item-right {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 0.08rem;
-    flex-shrink: 0;
-  }
-  .bd-tz-item-right .tz-off {
-    font-family: var(--mono);
-    font-size: 0.7rem;
-    font-weight: 700;
-    color: var(--bd-pink);
-  }
-  .bd-tz-item-right .tz-diff {
-    font-size: 0.67rem;
-    color: var(--muted);
-  }
+    color: var(--on-accent, #fff); border-color: transparent; font-weight: 700;
+    box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--accent) 46%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  }
+  .bd-btn.primary:hover { filter: brightness(1.06); }
+  .bd-btn svg { width: 15px; height: 15px; flex: none; }
 
   .bd-controls-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.65rem;
-    flex-wrap: wrap;
-    padding-bottom: 0.75rem;
-    border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between; gap: 0.65rem;
+    flex-wrap: wrap; padding-bottom: 0.78rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--text) 9%, transparent);
   }
   .bd-pills {
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-    overflow-x: auto;
-    scrollbar-width: none;
-    max-width: 100%;
-    padding: 0.1rem 0;
-    flex: 1 1 280px;
+    display: flex; align-items: center; gap: 0.34rem; overflow-x: auto;
+    scrollbar-width: none; max-width: 100%; padding: 0.1rem 0; flex: 1 1 280px;
   }
-  .bd-pills::-webkit-scrollbar {
-    display: none;
-  }
+  .bd-pills::-webkit-scrollbar { display: none; }
   .bd-pill {
-    flex: none;
-    border: 1px solid var(--line);
-    background: var(--glass-elevated);
-    color: var(--muted);
-    font-size: 0.78rem;
-    font-weight: 600;
-    padding: 0.34rem 0.78rem;
-    min-height: 34px;
-    border-radius: 999px;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.32rem;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: all 0.16s;
+    flex: none; border: 1px solid var(--bd-border); background: var(--bd-elev); color: var(--muted);
+    font-size: 0.78rem; font-weight: 600; padding: 0.34rem 0.8rem; min-height: 34px; border-radius: 999px;
+    display: inline-flex; align-items: center; gap: 0.34rem; cursor: pointer; white-space: nowrap;
+    transition: background-color 0.16s, color 0.16s, border-color 0.16s, transform 0.14s var(--apple-snappy);
   }
-  .bd-pill:hover {
-    color: var(--text);
-    border-color: var(--bd-pink);
-    transform: none;
-  }
-  .bd-pill[aria-pressed="true"] {
-    background: linear-gradient(120deg, var(--accent), var(--accent2));
-    color: #fff;
-    border-color: transparent;
-  }
+  .bd-pill:hover { color: var(--text); border-color: color-mix(in srgb, var(--accent) 45%, var(--bd-border)); transform: none; }
+  .bd-pill:active { transform: scale(0.95); }
+  .bd-pill[aria-pressed="true"] { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: var(--on-accent, #fff); border-color: transparent; }
+  .bd-pill svg { width: 13px; height: 13px; }
 
-  .bd-right-tools {
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
-    flex: 0 1 auto;
-    flex-wrap: wrap;
-  }
+  .bd-right-tools { display: flex; align-items: center; gap: 0.45rem; flex: 0 1 auto; flex-wrap: wrap; }
   .bd-search-box {
-    height: 36px;
-    min-width: 210px;
-    background: var(--glass-elevated);
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    padding: 0 0.75rem;
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
+    height: 38px; width: 190px; background: var(--bd-elev); border: 1px solid var(--bd-border);
+    border-radius: 999px; padding: 0 0.76rem; display: flex; align-items: center; gap: 0.4rem;
+    transition: border-color 0.18s;
   }
-  .bd-search-box svg {
-    width: 14px;
-    height: 14px;
-    color: var(--muted);
-  }
+  .bd-search-box:focus-within { border-color: color-mix(in srgb, var(--accent) 52%, var(--bd-border)); }
+  .bd-search-box svg { width: 14px; height: 14px; color: var(--muted); flex: none; }
   .bd-search-box input {
-    flex: 1;
-    min-width: 0;
-    border: 0 !important;
-    background: transparent !important;
-    box-shadow: none !important;
-    padding: 0 !important;
-    font-size: 0.8rem;
-    color: var(--text);
+    flex: 1; min-width: 0; border: 0 !important; background: transparent !important;
+    box-shadow: none !important; padding: 0 !important; font-size: 0.82rem; color: var(--text);
   }
-  .bd-search-box input:focus {
-    outline: none;
-  }
+  .bd-search-box input:focus { outline: none; }
 
-  .bd-sort-dd {
-    position: relative;
-  }
+  .bd-sort-dd { position: relative; }
   .bd-sort-btn {
-    height: 36px;
-    min-height: 36px;
-    padding: 0 0.75rem 0 0.85rem;
-    border-radius: 999px;
-    background: var(--glass-elevated);
-    border: 1px solid var(--line);
-    color: var(--text);
-    font-size: 0.78rem;
-    font-weight: 600;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.38rem;
-    cursor: pointer;
+    height: 38px; padding: 0 0.78rem; border-radius: 999px;
+    background: var(--bd-elev); border: 1px solid var(--bd-border); color: var(--text);
+    font-size: 0.78rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.36rem; cursor: pointer;
   }
-  .bd-sort-btn:hover,
-  .bd-sort-dd.open .bd-sort-btn {
-    border-color: var(--bd-pink);
-    transform: none;
-  }
-  .bd-sort-btn svg {
-    width: 13px;
-    height: 13px;
-    color: var(--muted);
-    transition: transform 0.2s var(--apple-ease);
-  }
-  .bd-sort-dd.open .bd-sort-btn svg {
-    transform: rotate(180deg);
-    color: var(--bd-pink);
-  }
+  .bd-sort-btn:hover, .bd-sort-dd.open .bd-sort-btn { border-color: var(--accent); transform: none; }
+  .bd-sort-btn svg { width: 13px; height: 13px; color: var(--muted); transition: transform 0.2s var(--apple-spring); }
+  .bd-sort-dd.open .bd-sort-btn svg { transform: rotate(180deg); color: var(--accent); }
   .bd-sort-menu {
-    position: absolute;
-    right: 0;
-    top: calc(100% + 6px);
-    min-width: 175px;
-    padding: 0.34rem;
-    border-radius: 15px;
-    background: color-mix(in srgb, var(--card-solid) 95%, transparent);
-    backdrop-filter: blur(24px) saturate(180%);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    border: 1px solid color-mix(in srgb, var(--text) 14%, var(--line));
-    box-shadow: 0 16px 38px -10px rgba(0, 0, 0, 0.45), var(--glass-spec);
-    z-index: 95;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    animation: bdPopIn 0.16s var(--apple-spring);
+    position: absolute; right: 0; top: calc(100% + 6px); min-width: 170px; padding: 0.32rem;
+    border-radius: 15px; background: var(--card-solid); border: 1px solid var(--bd-border);
+    box-shadow: 0 16px 38px -10px rgba(0, 0, 0, 0.48), var(--bd-rim);
+    z-index: 95; display: flex; flex-direction: column; gap: 2px; animation: bdPopIn 0.16s var(--apple-spring);
   }
-  .bd-sort-menu[hidden] {
-    display: none !important;
-  }
+  .bd-sort-menu[hidden] { display: none !important; }
   .bd-sort-opt {
-    width: 100%;
-    height: 33px;
-    min-height: 33px;
-    padding: 0 0.68rem;
-    border-radius: 9px;
-    border: 0;
-    background: transparent;
-    color: var(--text);
-    font-size: 0.78rem;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    cursor: pointer;
+    width: 100%; height: 32px; padding: 0 0.65rem; border-radius: 9px; border: 0;
+    background: transparent; color: var(--text); font-size: 0.78rem; font-weight: 600;
+    display: flex; align-items: center; justify-content: space-between; cursor: pointer;
   }
-  .bd-sort-opt:hover {
-    background: color-mix(in srgb, var(--bd-pink) 14%, transparent);
-    transform: none;
-  }
-  .bd-sort-opt.active {
-    background: color-mix(in srgb, var(--bd-pink) 20%, transparent);
-    color: var(--bd-pink);
-    font-weight: 700;
-  }
-  .bd-sort-opt svg {
-    width: 13px;
-    height: 13px;
-    color: var(--bd-pink);
-  }
+  .bd-sort-opt:hover { background: color-mix(in srgb, var(--accent) 14%, transparent); transform: none; }
+  .bd-sort-opt.active { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); font-weight: 700; }
+  .bd-sort-opt svg { width: 13px; height: 13px; color: var(--accent); }
 
-  .bd-cards-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 315px), 1fr));
-    gap: 0.95rem;
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-  }
+  .bd-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 0.9rem; }
   .bd-card {
-    position: relative;
-    background: var(--glass-elevated);
-    border: 1px solid var(--glass-border);
-    border-radius: 22px;
-    padding: 1.05rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.85rem;
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-    box-sizing: border-box;
-    overflow: hidden;
-    box-shadow: var(--glass-spec);
-    transition: transform 0.22s var(--apple-ease), border-color 0.22s;
+    background: var(--bd-elev); border: 1px solid var(--bd-border); border-radius: 22px;
+    padding: 1.05rem; display: flex; flex-direction: column; gap: 0.78rem;
+    box-shadow: var(--bd-rim);
+    transition: transform 0.2s var(--apple-spring), border-color 0.2s;
   }
-  .bd-card:hover {
-    transform: translateY(-2px);
-    border-color: color-mix(in srgb, var(--bd-pink) 42%, var(--line));
-  }
+  .bd-card:hover { transform: translate3d(0, -2px, 0); border-color: color-mix(in srgb, var(--accent) 42%, var(--bd-border)); }
   .bd-card.is-today-bday {
-    border-color: var(--bd-pink);
-    background: linear-gradient(155deg, color-mix(in srgb, var(--bd-pink) 13%, var(--card-solid)), var(--glass-elevated));
-    box-shadow: 0 14px 36px -12px color-mix(in srgb, var(--accent) 38%, transparent), var(--glass-spec);
+    border-color: color-mix(in srgb, var(--accent) 60%, var(--bd-border));
+    background: color-mix(in srgb, var(--accent) 9%, var(--bd-elev));
   }
   .bd-card.is-imminent {
-    border-color: var(--bd-gold);
-    background: linear-gradient(155deg, color-mix(in srgb, var(--bd-gold) 12%, var(--card-solid)), var(--glass-elevated));
+    border-color: color-mix(in srgb, var(--bd-gold) 55%, var(--bd-border));
+    background: color-mix(in srgb, var(--bd-gold) 7%, var(--bd-elev));
   }
 
-  .bd-card-top {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 0.55rem;
-  }
-  .bd-person {
-    display: flex;
-    align-items: center;
-    gap: 0.72rem;
-    min-width: 0;
-    flex: 1;
-  }
+  .bd-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.55rem; }
+  .bd-person { display: flex; align-items: center; gap: 0.7rem; min-width: 0; flex: 1; }
   .bd-avatar {
-    width: 44px;
-    height: 44px;
-    border-radius: 14px;
-    background: linear-gradient(135deg, color-mix(in srgb, var(--bd-pink) 26%, var(--card-solid)), color-mix(in srgb, var(--bd-gold) 22%, var(--card-solid)));
-    border: 1px solid color-mix(in srgb, var(--bd-pink) 38%, transparent);
-    color: var(--text);
-    font-family: var(--display);
-    font-size: 1.05rem;
-    font-weight: 800;
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
+    width: 42px; height: 42px; border-radius: 14px; flex: none;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 26%, var(--card-solid)), color-mix(in srgb, var(--accent2) 22%, var(--card-solid)));
+    border: 1px solid color-mix(in srgb, var(--accent) 36%, transparent);
+    color: var(--text); font-family: var(--display); font-size: 1rem; font-weight: 800;
+    display: grid; place-items: center;
   }
-  .bd-person-meta {
-    display: flex;
-    flex-direction: column;
-    gap: 0.14rem;
-    min-width: 0;
-  }
+  .bd-person-meta { display: flex; flex-direction: column; gap: 0.16rem; min-width: 0; }
   .bd-person-meta h3 {
-    margin: 0;
-    font-family: var(--display);
-    font-size: 1.04rem;
-    font-weight: 800;
-    color: var(--text);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    margin: 0; font-family: var(--display); font-size: 1.02rem; font-weight: 800;
+    letter-spacing: -0.015em; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
-  .bd-date-badges {
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-    flex-wrap: wrap;
-  }
+  .bd-date-badges { display: flex; align-items: center; gap: 0.32rem; flex-wrap: wrap; }
   .bd-date-pill {
-    font-family: var(--mono);
-    font-size: 0.72rem;
-    font-weight: 700;
-    color: var(--bd-pink);
-    background: color-mix(in srgb, var(--bd-pink) 14%, transparent);
-    padding: 0.12rem 0.52rem;
-    border-radius: 999px;
+    font-family: var(--mono); font-size: 0.7rem; font-weight: 700; color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 13%, transparent); padding: 0.1rem 0.5rem; border-radius: 999px;
   }
   .bd-age-pill {
-    font-size: 0.71rem;
-    font-weight: 700;
-    color: var(--bd-gold);
-    background: color-mix(in srgb, var(--bd-gold) 15%, transparent);
-    padding: 0.12rem 0.52rem;
-    border-radius: 999px;
+    font-size: 0.7rem; font-weight: 700; color: var(--bd-gold);
+    background: color-mix(in srgb, var(--bd-gold) 14%, transparent); padding: 0.1rem 0.5rem; border-radius: 999px;
   }
   .bd-status-badge {
-    font-family: var(--mono);
-    font-size: 0.69rem;
-    font-weight: 700;
-    padding: 0.22rem 0.58rem;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--card-solid) 80%, transparent);
-    border: 1px solid var(--line);
-    color: var(--muted);
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    flex-shrink: 0;
+    font-family: var(--mono); font-size: 0.69rem; font-weight: 700; padding: 0.2rem 0.56rem;
+    border-radius: 999px; background: var(--card-solid); border: 1px solid var(--bd-border);
+    color: var(--muted); white-space: nowrap; flex: none;
   }
-  .bd-status-badge.live {
-    background: color-mix(in srgb, var(--bd-pink) 20%, transparent);
-    border-color: var(--bd-pink);
-    color: var(--bd-pink);
-  }
-  .bd-status-badge.soon {
-    background: color-mix(in srgb, var(--bd-gold) 20%, transparent);
-    border-color: var(--bd-gold);
-    color: var(--bd-gold);
-  }
+  .bd-status-badge.live { background: color-mix(in srgb, var(--accent) 18%, transparent); border-color: var(--accent); color: var(--accent); }
+  .bd-status-badge.soon { background: color-mix(in srgb, var(--bd-gold) 18%, transparent); border-color: var(--bd-gold); color: var(--bd-gold); }
 
-  .bd-countdown-row {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.42rem;
-    width: 100%;
-  }
+  .bd-countdown-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.42rem; }
   .bd-cd-cell {
-    background: color-mix(in srgb, var(--card-solid) 75%, transparent);
-    border: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
-    border-radius: 13px;
-    padding: 0.45rem 0.3rem;
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    gap: 0.06rem;
+    background: color-mix(in srgb, var(--card-solid) 72%, transparent);
+    border: 1px solid color-mix(in srgb, var(--text) 7%, transparent);
+    border-radius: 13px; padding: 0.46rem 0.3rem; text-align: center;
+    display: flex; flex-direction: column; gap: 0.04rem;
   }
-  .bd-cd-cell b {
-    font-family: var(--mono);
-    font-size: 1.02rem;
-    font-weight: 800;
-    color: var(--text);
-    line-height: 1.15;
-  }
-  .bd-cd-cell span {
-    font-size: 0.63rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--muted);
+  .bd-cd-cell b { font-family: var(--mono); font-size: 1.08rem; font-weight: 800; color: var(--text); line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .bd-cd-cell span { font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+
+  .bd-today-banner {
+    padding: 0.62rem 0.85rem; border-radius: 13px; text-align: center;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 22%, var(--card-solid)), color-mix(in srgb, var(--accent2) 18%, var(--card-solid)));
+    border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+    font-family: var(--display); font-size: 0.9rem; font-weight: 800; color: var(--text);
   }
 
-  .bd-tz-box {
-    background: color-mix(in srgb, var(--card-solid) 70%, transparent);
-    border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
-    border-radius: 15px;
-    padding: 0.68rem 0.78rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.42rem;
-    font-size: 0.77rem;
+  .bd-meta-strip {
+    display: flex; flex-direction: column; gap: 0.24rem;
+    padding: 0.58rem 0.72rem; border-radius: 13px;
+    background: color-mix(in srgb, var(--card-solid) 64%, transparent);
+    border: 1px solid color-mix(in srgb, var(--text) 6.5%, transparent);
+    font-size: 0.75rem; color: var(--muted);
   }
-  .bd-tz-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-  }
-  .bd-tz-row .lbl {
-    color: var(--muted);
-    display: inline-flex;
-    align-items: center;
-    gap: 0.32rem;
-  }
-  .bd-tz-row .lbl svg {
-    width: 13px;
-    height: 13px;
-    color: var(--bd-pink);
-    flex-shrink: 0;
-  }
-  .bd-tz-row .val {
-    font-family: var(--mono);
-    font-size: 0.74rem;
-    font-weight: 700;
-    color: var(--text);
-    text-align: right;
-    min-width: 0;
-    word-break: break-word;
-  }
-  .bd-tz-row.alert-row {
-    padding-top: 0.38rem;
-    border-top: 1px dashed color-mix(in srgb, var(--line) 80%, transparent);
-  }
-  .bd-tz-row.alert-row .val {
-    color: var(--bd-green);
-  }
+  .bd-meta-line { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+  .bd-meta-line b { font-family: var(--mono); font-size: 0.72rem; color: var(--text); font-weight: 700; }
+  .bd-meta-line.alert b { color: var(--bd-green); }
+  [data-theme="light"] .bd-meta-line.alert b { color: #157347; }
 
   .bd-note-strip {
-    font-size: 0.78rem;
-    color: var(--muted);
-    background: color-mix(in srgb, var(--card-solid) 50%, transparent);
-    border-left: 3px solid var(--bd-pink);
-    padding: 0.42rem 0.68rem;
-    border-radius: 0 10px 10px 0;
-    line-height: 1.4;
+    font-size: 0.77rem; color: var(--muted);
+    background: color-mix(in srgb, var(--card-solid) 52%, transparent);
+    border-left: 3px solid var(--accent); padding: 0.38rem 0.65rem; border-radius: 0 10px 10px 0;
   }
 
-  .bd-card-foot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 0.45rem;
-    padding-top: 0.25rem;
-    margin-top: auto;
-  }
+  .bd-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.45rem; margin-top: auto; padding-top: 0.15rem; }
   .bd-wish-btn {
-    height: 32px;
-    min-height: 32px;
-    padding: 0 0.72rem;
-    border-radius: 999px;
-    font-size: 0.74rem;
-    font-weight: 700;
-    border: 1px solid color-mix(in srgb, var(--bd-pink) 35%, var(--line));
-    background: color-mix(in srgb, var(--bd-pink) 12%, transparent);
-    color: var(--text);
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    cursor: pointer;
-    transition: all 0.15s;
+    height: 32px; padding: 0 0.72rem; border-radius: 999px; font-size: 0.74rem; font-weight: 700;
+    border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--bd-border));
+    background: color-mix(in srgb, var(--accent) 11%, var(--card-solid)); color: var(--text);
+    display: inline-flex; align-items: center; gap: 0.34rem; cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s, transform 0.14s var(--apple-snappy);
   }
-  .bd-wish-btn:hover {
-    background: color-mix(in srgb, var(--bd-pink) 22%, var(--card-solid));
-    border-color: var(--bd-pink);
-    transform: none;
-  }
-  .bd-wish-btn svg {
-    width: 13px;
-    height: 13px;
-    color: var(--bd-pink);
-  }
-  .bd-card-actions {
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
-  }
+  .bd-wish-btn:hover { background: color-mix(in srgb, var(--accent) 20%, var(--card-solid)); border-color: var(--accent); transform: none; }
+  .bd-wish-btn:active { transform: scale(0.95); }
+  .bd-wish-btn svg { width: 13px; height: 13px; color: var(--accent); }
+  .bd-card-actions { display: flex; align-items: center; gap: 0.2rem; }
   .bd-icon-btn {
-    width: 31px;
-    height: 31px;
-    min-width: 31px;
-    min-height: 31px;
-    padding: 0;
-    border-radius: 9px;
-    border: 1px solid transparent;
-    background: transparent;
-    color: var(--muted);
-    display: inline-grid;
-    place-items: center;
-    cursor: pointer;
-    transition: all 0.15s;
+    width: 30px; height: 30px; min-width: 30px; padding: 0; border-radius: 9px;
+    border: 1px solid transparent; background: transparent; color: var(--muted);
+    display: inline-grid; place-items: center; cursor: pointer;
+    transition: background-color 0.14s, color 0.14s, transform 0.14s var(--apple-snappy);
   }
-  .bd-icon-btn:hover {
-    background: var(--card-solid);
-    border-color: var(--line);
-    color: var(--text);
-    transform: none;
+  .bd-icon-btn:hover { background: color-mix(in srgb, var(--text) 8%, transparent); color: var(--text); transform: none; }
+  .bd-icon-btn:active { transform: scale(0.9); }
+  .bd-icon-btn.bell-on { color: var(--bd-green); }
+  .bd-icon-btn.del:hover { color: #ff453a; background: rgba(255, 69, 58, 0.12); }
+  .bd-icon-btn svg { width: 14px; height: 14px; }
+
+  .bd-cal-view { display: flex; flex-direction: column; gap: 0.9rem; animation: bdFadeUp 0.26s var(--apple-spring) both; }
+  .bd-cal-vhead {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.65rem; flex-wrap: wrap;
   }
-  .bd-icon-btn.bell-on {
-    color: var(--bd-green);
+  .bd-cal-vhead-l { display: flex; align-items: center; gap: 0.55rem; }
+  .bd-cal-vhead h2 {
+    margin: 0; font-family: var(--display); font-size: 1.25rem; font-weight: 800;
+    letter-spacing: -0.02em; color: var(--text); min-width: 155px;
   }
-  .bd-icon-btn.del:hover {
-    color: #ff453a;
-    border-color: rgba(255, 69, 58, 0.38);
+  .bd-cal-vnav { display: inline-flex; align-items: center; gap: 0.3rem; }
+  .bd-cal-vnav-btn {
+    width: 34px; height: 34px; padding: 0; border-radius: 11px;
+    border: 1px solid var(--bd-border); background: var(--bd-elev); color: var(--text);
+    display: inline-grid; place-items: center; cursor: pointer;
+    transition: border-color 0.16s, color 0.16s, transform 0.14s var(--apple-snappy);
   }
-  .bd-icon-btn svg {
-    width: 14px;
-    height: 14px;
+  .bd-cal-vnav-btn:hover { border-color: var(--accent); color: var(--accent); transform: none; }
+  .bd-cal-vnav-btn:active { transform: scale(0.93); }
+  .bd-cal-vnav-btn svg { width: 15px; height: 15px; }
+
+  .bd-cal-months-strip {
+    display: flex; align-items: center; gap: 0.26rem; overflow-x: auto; scrollbar-width: none;
   }
+  .bd-cal-months-strip::-webkit-scrollbar { display: none; }
+  .bd-cal-mbtn {
+    flex: none; height: 28px; padding: 0 0.58rem; border-radius: 999px;
+    border: 1px solid transparent; background: transparent; color: var(--muted);
+    font-size: 0.73rem; font-weight: 700; cursor: pointer; position: relative;
+    transition: background-color 0.15s, color 0.15s;
+  }
+  .bd-cal-mbtn:hover { color: var(--text); background: color-mix(in srgb, var(--text) 6%, transparent); transform: none; }
+  .bd-cal-mbtn.active { background: color-mix(in srgb, var(--accent) 18%, var(--card-solid)); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 34%, transparent); }
+  .bd-cal-mbtn.has-bd::after {
+    content: ""; position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%);
+    width: 4px; height: 4px; border-radius: 50%; background: var(--accent);
+  }
+
+  .bd-cal-board {
+    background: var(--bd-elev); border: 1px solid var(--bd-border); border-radius: 20px; overflow: hidden;
+  }
+  .bd-cal-dow {
+    display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
+    background: color-mix(in srgb, var(--card-solid) 65%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
+  }
+  .bd-cal-dow span {
+    text-align: center; padding: 0.52rem 0.25rem; font-family: var(--mono);
+    font-size: 0.69rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted);
+  }
+  .bd-cal-cells { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .bd-cal-cell {
+    min-height: 88px; padding: 0.42rem; border-right: 1px solid color-mix(in srgb, var(--text) 6%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--text) 6%, transparent);
+    display: flex; flex-direction: column; gap: 0.26rem; cursor: pointer; text-align: left;
+    background: transparent; color: var(--text); min-width: 0;
+    transition: background-color 0.15s;
+  }
+  .bd-cal-cell:nth-child(7n) { border-right: 0; }
+  .bd-cal-cell:hover { background: color-mix(in srgb, var(--accent) 7%, transparent); transform: none; }
+  .bd-cal-cell.is-out { opacity: 0.36; }
+  .bd-cal-cell.is-selected { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .bd-cal-dnum {
+    width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+    font-family: var(--mono); font-size: 0.76rem; font-weight: 700; color: var(--muted);
+  }
+  .bd-cal-cell:not(.is-out) .bd-cal-dnum { color: var(--text); }
+  .bd-cal-cell.is-today .bd-cal-dnum {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: var(--on-accent, #fff); font-weight: 800;
+  }
+  .bd-cal-tags { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
+  .bd-cal-tag {
+    font-size: 0.7rem; font-weight: 700; padding: 0.14rem 0.42rem; border-radius: 7px;
+    background: color-mix(in srgb, var(--accent) 18%, var(--card-solid));
+    border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
+    color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  .bd-cal-detail {
+    padding: 0.9rem 1rem; border-radius: 18px;
+    background: var(--bd-elev); border: 1px solid var(--bd-border);
+    display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;
+  }
+  .bd-cal-detail-list { display: flex; flex-direction: column; gap: 0.45rem; width: 100%; }
+  .bd-cal-detail-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.65rem; flex-wrap: wrap;
+    padding: 0.62rem 0.8rem; border-radius: 14px;
+    background: var(--card-solid); border: 1px solid var(--bd-border);
+  }
+
+  .bd-date-input-wrap { position: relative; display: flex; align-items: center; width: 100%; }
+  .bd-date-input-wrap input[type="text"] { width: 100%; padding-right: 2.35rem !important; font-family: var(--mono); font-size: 0.84rem; }
+  .bd-cal-btn {
+    position: absolute; right: 5px; top: 50%; transform: translateY(-50%);
+    width: 30px; height: 30px; padding: 0; border-radius: 9px; border: 0;
+    background: color-mix(in srgb, var(--accent) 13%, transparent); color: var(--accent);
+    display: inline-grid; place-items: center; cursor: pointer;
+  }
+  .bd-cal-btn svg { width: 15px; height: 15px; }
+
+  .bd-tz-trigger {
+    width: 100%; height: 42px; padding: 0 0.78rem; border-radius: 13px;
+    background: var(--card-solid); border: 1px solid var(--bd-border); color: var(--text);
+    font-size: 0.83rem; font-weight: 600; display: flex; align-items: center; justify-content: space-between; gap: 0.45rem;
+    cursor: pointer; text-align: left;
+  }
+  .bd-tz-trigger:hover, .bd-tz-trigger[aria-expanded="true"] { border-color: var(--accent); transform: none; }
+  .bd-tz-trigger-main { display: flex; align-items: center; gap: 0.45rem; min-width: 0; flex: 1; overflow: hidden; }
+  .bd-tz-trigger-lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bd-tz-trigger-sub {
+    font-family: var(--mono); font-size: 0.69rem; color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 14%, transparent); padding: 0.12rem 0.45rem; border-radius: 999px; flex: none;
+  }
+  .bd-tz-trigger svg { width: 14px; height: 14px; color: var(--muted); flex: none; }
+
+  .bd-tz-presets { display: flex; align-items: center; gap: 0.3rem; flex-wrap: wrap; margin-top: 0.45rem; }
+  .bd-tz-chip {
+    border: 1px solid var(--bd-border); background: var(--bd-elev); color: var(--muted);
+    font-size: 0.72rem; font-weight: 600; padding: 0.22rem 0.58rem; border-radius: 999px; cursor: pointer;
+  }
+  .bd-tz-chip:hover { color: var(--text); border-color: var(--accent); transform: none; }
+  .bd-tz-chip.active { background: color-mix(in srgb, var(--accent) 18%, var(--card-solid)); border-color: var(--accent); color: var(--text); }
+
+  .bd-live-preview {
+    margin-top: 0.35rem; padding: 0.62rem 0.8rem; border-radius: 14px;
+    background: color-mix(in srgb, var(--accent) 7%, var(--bd-elev));
+    border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--bd-border));
+    font-size: 0.77rem; color: var(--muted); line-height: 1.45;
+  }
+  .bd-live-preview b { color: var(--text); }
+
+  .bd-pop {
+    position: fixed; z-index: 10060; border-radius: 20px;
+    background: var(--card-solid); border: 1px solid var(--bd-border);
+    box-shadow: 0 22px 54px -12px rgba(0, 0, 0, 0.52), var(--bd-rim);
+    animation: bdPopIn 0.18s var(--apple-spring); user-select: none;
+  }
+  .bd-cal-pop { width: 288px; padding: 0.85rem; }
+  .bd-cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.6rem; }
+  .bd-cal-title { font-family: var(--display); font-size: 0.92rem; font-weight: 800; color: var(--text); }
+  .bd-cal-nav { display: flex; gap: 0.25rem; }
+  .bd-cal-nav-btn { width: 28px; height: 28px; padding: 0; border-radius: 9px; border: 1px solid var(--bd-border); background: var(--bd-elev); color: var(--text); display: inline-grid; place-items: center; cursor: pointer; }
+  .bd-cal-nav-btn svg { width: 14px; height: 14px; }
+  .bd-cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-family: var(--mono); font-size: 0.66rem; font-weight: 700; color: var(--muted); margin-bottom: 0.3rem; }
+  .bd-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+  .bd-cal-day { height: 34px; padding: 0; border-radius: 10px; border: 1px solid transparent; background: transparent; color: var(--text); font-family: var(--mono); font-size: 0.78rem; font-weight: 600; display: grid; place-items: center; cursor: pointer; }
+  .bd-cal-day:hover { background: color-mix(in srgb, var(--accent) 16%, transparent); transform: none; }
+  .bd-cal-day.is-out { color: var(--muted); opacity: 0.4; }
+  .bd-cal-day.is-today { border-color: var(--accent); color: var(--accent); font-weight: 800; }
+  .bd-cal-day.is-selected { background: linear-gradient(135deg, var(--accent), var(--accent2)) !important; color: var(--on-accent, #fff) !important; border-color: transparent !important; font-weight: 800; }
+  .bd-cal-year-row { display: flex; align-items: center; justify-content: space-between; margin-top: 0.55rem; padding-top: 0.5rem; border-top: 1px solid var(--bd-border); font-size: 0.74rem; color: var(--muted); }
+  .bd-cal-year-inp { width: 84px !important; height: 28px !important; padding: 0 0.45rem !important; border-radius: 8px !important; font-family: var(--mono); font-size: 0.76rem !important; text-align: center; background: var(--bd-elev) !important; border: 1px solid var(--bd-border) !important; color: var(--text) !important; }
+  .bd-cal-foot { display: flex; justify-content: space-between; margin-top: 0.55rem; padding-top: 0.5rem; border-top: 1px solid var(--bd-border); }
+  .bd-cal-foot-btn { height: 28px; padding: 0 0.65rem; border-radius: 999px; font-size: 0.74rem; font-weight: 700; border: 1px solid var(--bd-border); background: var(--bd-elev); color: var(--text); cursor: pointer; }
+  .bd-cal-foot-btn.today { color: var(--accent); }
+
+  .bd-tz-pop { width: min(370px, calc(100vw - 16px)); padding: 0.65rem; display: flex; flex-direction: column; gap: 0.45rem; }
+  .bd-tz-search { display: flex; align-items: center; gap: 0.4rem; height: 36px; padding: 0 0.68rem; border-radius: 11px; background: var(--bd-elev); border: 1px solid var(--bd-border); }
+  .bd-tz-search svg { width: 14px; height: 14px; color: var(--muted); flex: none; }
+  .bd-tz-search input { flex: 1; min-width: 0; border: 0 !important; background: transparent !important; box-shadow: none !important; padding: 0 !important; font-size: 0.8rem; color: var(--text); }
+  .bd-tz-list { max-height: 255px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
+  .bd-tz-item { width: 100%; padding: 0.46rem 0.62rem; border-radius: 11px; border: 0; background: transparent; color: var(--text); display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; cursor: pointer; text-align: left; }
+  .bd-tz-item:hover { background: color-mix(in srgb, var(--accent) 13%, transparent); transform: none; }
+  .bd-tz-item.active { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+  .bd-tz-item-left { display: flex; flex-direction: column; gap: 0.06rem; min-width: 0; flex: 1; }
+  .bd-tz-item-left b { font-size: 0.8rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bd-tz-item-left span { font-family: var(--mono); font-size: 0.67rem; color: var(--muted); }
+  .bd-tz-item-right { display: flex; flex-direction: column; align-items: flex-end; flex: none; }
+  .bd-tz-item-right .tz-off { font-family: var(--mono); font-size: 0.7rem; font-weight: 700; color: var(--accent); }
+  .bd-tz-item-right .tz-diff { font-size: 0.66rem; color: var(--muted); }
 
   .bd-empty {
-    text-align: center;
-    padding: 2.7rem 1.2rem;
-    border-radius: 22px;
-    background: color-mix(in srgb, var(--card-2) 55%, transparent);
-    border: 1px dashed var(--line);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.55rem;
+    text-align: center; padding: 2.8rem 1.2rem; border-radius: 22px;
+    background: color-mix(in srgb, var(--card-2) 50%, transparent);
+    border: 1.5px dashed var(--bd-border);
+    display: flex; flex-direction: column; align-items: center; gap: 0.55rem;
   }
-  .bd-empty-ic {
-    width: 50px;
-    height: 50px;
-    border-radius: 16px;
-    background: color-mix(in srgb, var(--bd-pink) 16%, var(--card-solid));
-    border: 1px solid color-mix(in srgb, var(--bd-pink) 35%, var(--line));
-    color: var(--bd-pink);
-    display: grid;
-    place-items: center;
-  }
-  .bd-empty-ic svg {
-    width: 23px;
-    height: 23px;
-  }
+  .bd-empty-ic { width: 48px; height: 48px; border-radius: 15px; background: color-mix(in srgb, var(--accent) 15%, var(--card-solid)); color: var(--accent); display: grid; place-items: center; }
+  .bd-empty-ic svg { width: 22px; height: 22px; }
 
-  @media (max-width: 980px) {
-    .bd-entry-grid {
-      grid-template-columns: 1fr 1fr;
-    }
-    .bd-entry-grid .full-sm {
-      grid-column: 1 / -1;
-    }
-    .stats {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+  @media (max-width: 680px) {
+    main { padding: 0.85rem 0.65rem 6.5rem; }
+    .apple-panel { padding: 0.95rem; border-radius: 22px; }
+    .bd-summary-grid { gap: 0.5rem; }
+    .bd-stat { padding: 0.72rem 0.78rem; border-radius: 15px; }
+    .bd-right-tools { width: 100%; }
+    .bd-search-box { flex: 1; width: auto; }
+    .bd-cards-grid { grid-template-columns: 1fr; }
+    .bd-cal-cell { min-height: 64px; padding: 0.28rem; }
+    .bd-cal-tag { font-size: 0.63rem; padding: 0.1rem 0.28rem; }
   }
-
-  @media (max-width: 560px) {
-    main {
-      padding: 0.8rem 0.65rem 6.5rem;
-    }
-    .apple-panel {
-      padding: 0.95rem;
-      border-radius: 22px;
-    }
-    .bd-entry-grid {
-      grid-template-columns: 1fr;
-    }
-    .bd-entry-bottom-row #addBdBtn {
-      width: 100%;
-      justify-content: center;
-    }
-    .bd-alert-actions {
-      width: 100%;
-    }
-    .bd-alert-actions .bd-btn {
-      flex: 1;
-      justify-content: center;
-    }
-    .bd-right-tools {
-      width: 100%;
-    }
-    .bd-search-box {
-      flex: 1;
-      min-width: 0;
-    }
-    .bd-cards-grid {
-      grid-template-columns: 1fr;
-    }
-    .bd-tz-row {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 0.15rem;
-    }
-    .bd-tz-row .val {
-      text-align: left;
-    }
-    .bd-card {
-      padding: 0.9rem;
-      border-radius: 20px;
-    }
-    .bd-cd-cell b {
-      font-size: 0.94rem;
-    }
-  }
-
   @media (max-width: 768px), (pointer: coarse) {
-    input,
-    select,
-    textarea,
-    .bd-field input[type="text"],
-    .bd-date-input-wrap input[type="text"],
-    .bd-search-box input,
-    .bd-tz-search input {
-      font-size: 16px !important;
-    }
+    input, select, textarea, .bd-search-box input, .bd-tz-search input { font-size: 16px !important; }
+  }
+
+  .p23-hold-del {
+    position: relative !important;
+    overflow: hidden !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    touch-action: none !important;
+  }
+  .p23-hold-del::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, #e14b4b, #ff453a);
+    transform: scaleX(0);
+    transform-origin: left center;
+    opacity: 0.92;
+    pointer-events: none;
+    z-index: 0;
+    transition: transform 0.16s ease-out;
+  }
+  .p23-hold-del.is-icon-hold::before {
+    background: linear-gradient(0deg, #e14b4b, #ff453a);
+    transform: scaleY(0);
+    transform-origin: bottom center;
+  }
+  .p23-hold-del > * {
+    position: relative;
+    z-index: 1;
+  }
+  .p23-hold-del.is-holding {
+    color: #fff !important;
+    border-color: #ff453a !important;
+    box-shadow: 0 0 0 2.5px rgba(255, 69, 58, 0.36) !important;
+    transform: scale(0.95) !important;
+  }
+  .p23-hold-del.is-holding::before {
+    transform: scaleX(1);
+    transition: transform var(--hold-ms, 1050ms) linear;
+  }
+  .p23-hold-del.is-icon-hold.is-holding::before {
+    transform: scaleY(1);
+    transition: transform var(--hold-ms, 950ms) linear;
   }
 </style>
 </head>
@@ -1368,121 +741,58 @@
 <header id="topbar"></header>
 <main>
   <div class="pagetitle">
-    <h1>BIRTHDAY ALERT</h1>
-    <div class="badge-row-wrap">
-      <span class="badge-sub">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20"/><path d="M7 8v3"/><path d="M12 8v3"/><path d="M17 8v3"/><path d="M7 4h.01"/><path d="M12 4h.01"/><path d="M17 4h.01"/></svg>
-        Smart Birthday Reminders
-      </span>
+    <div class="bd-hero-row">
+      <span class="bd-hero-halo" aria-hidden="true"></span>
+      <div class="bd-hero-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 12 20 22 4 22 4 12"/>
+          <rect x="2" y="7" width="20" height="5" rx="1"/>
+          <line x1="12" y1="22" x2="12" y2="7"/>
+          <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/>
+          <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>
+        </svg>
+      </div>
+      <div class="bd-title-wrap">
+        <h1 class="bd-hero-title" aria-label="Birthday Alert"><span class="bd-letter-slot" style="--i:0"><span class="bd-letter" data-ch="B" style="--i:0">B</span></span><span class="bd-letter-slot" style="--i:1"><span class="bd-letter" data-ch="I" style="--i:1">I</span></span><span class="bd-letter-slot" style="--i:2"><span class="bd-letter" data-ch="R" style="--i:2">R</span></span><span class="bd-letter-slot" style="--i:3"><span class="bd-letter" data-ch="T" style="--i:3">T</span></span><span class="bd-letter-slot" style="--i:4"><span class="bd-letter" data-ch="H" style="--i:4">H</span></span><span class="bd-letter-slot" style="--i:5"><span class="bd-letter" data-ch="D" style="--i:5">D</span></span><span class="bd-letter-slot" style="--i:6"><span class="bd-letter" data-ch="A" style="--i:6">A</span></span><span class="bd-letter-slot" style="--i:7"><span class="bd-letter" data-ch="Y" style="--i:7">Y</span></span><span class="bd-letter-space" aria-hidden="true"></span><span class="bd-letter-slot" style="--i:8"><span class="bd-letter" data-ch="A" style="--i:8">A</span></span><span class="bd-letter-slot" style="--i:9"><span class="bd-letter" data-ch="L" style="--i:9">L</span></span><span class="bd-letter-slot" style="--i:10"><span class="bd-letter" data-ch="E" style="--i:10">E</span></span><span class="bd-letter-slot" style="--i:11"><span class="bd-letter" data-ch="R" style="--i:11">R</span></span><span class="bd-letter-slot" style="--i:12"><span class="bd-letter" data-ch="T" style="--i:12">T</span></span></h1>
+        <span class="bd-title-underline" aria-hidden="true"></span>
+      </div>
     </div>
-</div>
+  </div>
 
   <div class="bd-shell">
-    <section class="panel apple-panel" aria-label="Birthday Alert Status and Quick Entry">
-      <div class="bd-alert-bar">
-        <div class="bd-alert-info">
-          <div class="bd-alert-ic">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-          </div>
-          <div class="bd-alert-txt">
-            <b>
-              <i class="bd-status-dot" id="bdAlertDot"></i>
-              <span id="bdAlertTitle">5-Minute Pre-Midnight Alerts Active</span>
-            </b>
-            <span id="bdLocalTzSub">Detecting your local time zone…</span>
-          </div>
-        </div>
-        <div class="bd-alert-actions">
-          <button type="button" class="bd-btn primary" id="bdAlertActionBtn" title="Enable browser notifications and send a test alert">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-            <span id="bdAlertActionLbl">Enable &amp; Test Alert</span>
-          </button>
-        </div>
+    <section class="panel apple-panel" aria-label="Birthday Overview and List">
+      <div class="bd-summary-grid">
+        <div class="bd-stat accent"><b id="statNextUp">—</b><span id="statNextSub">Next Birthday</span></div>
+        <div class="bd-stat gold"><b id="statSoon30">0</b><span>Next 30 Days</span></div>
+        <div class="bd-stat"><b id="statTotalBd">0</b><span id="statLocalTz">Total Saved</span></div>
       </div>
 
-      <div class="bd-entry-box">
-        <div class="bd-entry-head">
-          <b>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" width="16" height="16"><path d="M12 5v14M5 12h14"/></svg>
-            Add Birthday Reminder
-          </b>
+      <div class="bd-notif-banner" id="bdNotifBanner" hidden>
+        <div class="bd-notif-banner-l">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          <span>Turn on Project 23 alerts to get notified 5 minutes before midnight in each friend's time zone.</span>
         </div>
-
-        <div class="bd-entry-grid">
-          <div class="bd-field">
-            <label for="bdNameInput">Person's Name</label>
-            <input type="text" id="bdNameInput" placeholder="e.g. MeowChair" autocomplete="off" maxlength="60">
-          </div>
-
-          <div class="bd-field">
-            <label for="bdDateInput">Birthday (MM/DD)</label>
-            <div class="bd-date-input-wrap" id="bdDateWrap">
-              <input type="text" id="bdDateInput" placeholder="MM/DD or MM/DD/YYYY" autocomplete="off" spellcheck="false">
-              <button type="button" class="bd-cal-btn" id="bdDateCalBtn" title="Open calendar picker" aria-label="Open calendar picker">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-              </button>
-            </div>
-          </div>
-
-          <div class="bd-field">
-            <label>Time Zone</label>
-            <div class="bd-tz-select-wrap" id="bdTzSelectWrap">
-              <button type="button" class="bd-tz-trigger" id="bdTzTriggerBtn" aria-haspopup="listbox" aria-expanded="false">
-                <span class="bd-tz-trigger-main">
-                  <span class="bd-tz-trigger-lbl" id="bdTzTriggerLbl">Toronto / Ottawa / New York (Eastern)</span>
-                  <span class="bd-tz-trigger-sub" id="bdTzTriggerSub">GMT-5</span>
-                </span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-              </button>
-            </div>
-          </div>
-
-          <div class="bd-field">
-            <label for="bdNoteInput">Notes (Optional)</label>
-            <input type="text" id="bdNoteInput" placeholder="e.g. gift idea" autocomplete="off" maxlength="140">
-          </div>
-        </div>
-
-        <div class="bd-live-preview" id="bdLivePreview" aria-live="polite"></div>
-
-        <div class="bd-entry-bottom-row">
-          <div class="bd-entry-bottom-left">
-            <span class="bd-presets-lbl">Suggested:</span>
-            <div class="bd-tz-presets" id="quickTzChips" aria-label="Quick select time zone">
-              <button type="button" class="bd-tz-chip active" data-tz="local">My Time Zone</button>
-              <button type="button" class="bd-tz-chip" data-tz="Asia/Hong_Kong">Hong Kong</button>
-              <button type="button" class="bd-tz-chip" data-tz="Asia/Tokyo">Japan (Tokyo)</button>
-              <button type="button" class="bd-tz-chip" data-tz="Asia/Taipei">Taiwan</button>
-              <button type="button" class="bd-tz-chip" data-tz="Asia/Seoul">South Korea</button>
-              <button type="button" class="bd-tz-chip" data-tz="Europe/London">UK (London)</button>
-              <button type="button" class="bd-tz-chip" data-tz="America/Vancouver">Pacific (Vancouver/LA)</button>
-              <button type="button" class="bd-tz-chip" data-tz="Australia/Sydney">Australia (Sydney)</button>
-            </div>
-          </div>
-
-          <button type="button" class="bd-btn primary" id="addBdBtn" style="height:40px;padding:0 1.15rem;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-            <span>Add Birthday</span>
-          </button>
-        </div>
+        <button type="button" class="bd-btn primary" id="bdEnableNotifBtn" style="height:32px;min-height:32px;font-size:.76rem;">Enable Alerts</button>
       </div>
-    </section>
 
-    <section class="panel apple-panel" aria-label="Saved Birthday Reminders">
       <div class="bd-controls-bar">
-        <div class="bd-pills" id="bdFilterPills" role="tablist" aria-label="Filter birthdays"></div>
+        <div class="bd-pills" id="bdFilterPills" role="tablist" aria-label="Birthday views"></div>
         <div class="bd-right-tools">
-          <div class="bd-search-box">
+          <div class="bd-search-box" id="bdSearchWrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-            <input type="text" id="bdSearchInput" placeholder="Search name or time zone…" autocomplete="off">
+            <input type="text" id="bdSearchInput" placeholder="Search name or city…" autocomplete="off">
           </div>
           <div class="bd-sort-dd" id="bdSortDropdown">
             <button type="button" class="bd-sort-btn" id="bdSortBtn" aria-haspopup="listbox" aria-expanded="false">
-              <span id="bdSortLbl">Sort: Soonest Alert</span>
+              <span id="bdSortLbl">Soonest</span>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
             </button>
             <div class="bd-sort-menu" id="bdSortMenu" role="listbox" hidden></div>
           </div>
+          <button type="button" class="bd-btn primary" id="openAddBdBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            <span>Add Birthday</span>
+          </button>
         </div>
       </div>
 
@@ -1497,6 +807,75 @@ DB.whenReady(() => {
   const FIRED_KEY = "p23.fired";
   const $ = id => document.getElementById(id);
 
+  function bindHoldToDelete(btn, onConfirm, opts = {}) {
+    if (!btn) return;
+    const isIcon = Boolean(opts.isIcon);
+    const ms = Number(opts.ms) || (isIcon ? 950 : 1050);
+    const idleText = opts.idleText || "";
+    const holdingText = opts.holdingText || "Hold…";
+    const hintMsg = opts.hintMsg || "Press and hold to delete.";
+
+    btn.classList.add("p23-hold-del");
+    if (isIcon) btn.classList.add("is-icon-hold");
+    btn.style.setProperty("--hold-ms", ms + "ms");
+    if (!isIcon && idleText) {
+      btn.innerHTML = `<span>${DB.esc(idleText)}</span>`;
+    } else if (!isIcon && !btn.querySelector("span")) {
+      btn.innerHTML = `<span>${btn.innerHTML}</span>`;
+    }
+    if (!btn.title || !/hold/i.test(btn.title)) {
+      btn.title = "Press and hold to delete";
+    }
+
+    let timer = null;
+    let completed = false;
+    let pressed = false;
+
+    const setLbl = txt => {
+      if (isIcon || !idleText) return;
+      const sp = btn.querySelector("span");
+      if (sp) sp.textContent = txt;
+    };
+
+    const cancelHold = (showHint = false) => {
+      if (!pressed) return;
+      pressed = false;
+      clearTimeout(timer);
+      timer = null;
+      btn.classList.remove("is-holding");
+      setLbl(idleText);
+      if (showHint && !completed && typeof DB !== "undefined" && DB.toast) {
+        DB.toast("Hold to Delete", hintMsg, 1500);
+      }
+    };
+
+    btn.addEventListener("pointerdown", e => {
+      if (e.button !== undefined && e.button !== 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      completed = false;
+      pressed = true;
+      btn.classList.add("is-holding");
+      setLbl(holdingText);
+      clearTimeout(timer);
+      timer = setTimeout(async () => {
+        completed = true;
+        pressed = false;
+        timer = null;
+        btn.classList.remove("is-holding");
+        setLbl(idleText);
+        await onConfirm();
+      }, ms);
+    });
+
+    btn.addEventListener("pointerup", e => { e.stopPropagation(); cancelHold(true); });
+    btn.addEventListener("pointerleave", () => cancelHold(false));
+    btn.addEventListener("pointercancel", () => cancelHold(false));
+    btn.addEventListener("contextmenu", e => e.preventDefault());
+    btn.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); });
+  }
+
+
   const MONTH_NAMES = [
     "January", "February", "March", "April", "May", "June",
     "July", "August", "September", "October", "November", "December"
@@ -1505,56 +884,38 @@ DB.whenReady(() => {
 
   const FALLBACK_EASTERN_TZ = "America/Toronto";
   const LOCAL_TZ = (() => {
-    try {
-      const detected = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      return detected || FALLBACK_EASTERN_TZ;
-    } catch {
-      return FALLBACK_EASTERN_TZ;
-    }
+    try { return Intl.DateTimeFormat().resolvedOptions().timeZone || FALLBACK_EASTERN_TZ; }
+    catch { return FALLBACK_EASTERN_TZ; }
   })();
 
   const CURATED_TIMEZONES = [
-    { tz: "Pacific/Pago_Pago", label: "Pago Pago (American Samoa)", country: "Samoa", tags: "sst gmt-11", priority: 1 },
     { tz: "Pacific/Honolulu", label: "Honolulu (Hawaii)", country: "USA", tags: "hst gmt-10", priority: 1 },
-    { tz: "America/Anchorage", label: "Anchorage (Alaska)", country: "USA", tags: "akst akdt gmt-9", priority: 1 },
-    { tz: "America/Vancouver", label: "Vancouver / Seattle / Los Angeles (Pacific)", country: "Canada / USA", tags: "pst pdt bc california san francisco gmt-8", priority: 1 },
-    { tz: "America/Edmonton", label: "Calgary / Edmonton / Denver (Mountain)", country: "Canada / USA", tags: "mst mdt alberta colorado gmt-7", priority: 1 },
-    { tz: "America/Winnipeg", label: "Winnipeg / Chicago / Dallas / Mexico City (Central)", country: "Canada / USA / Mexico", tags: "cst cdt manitoba texas illinois mexico gmt-6", priority: 1 },
-    { tz: "America/Toronto", label: "Toronto / Ottawa / New York (Eastern)", country: "Canada / USA", tags: "est edt east coast ontario quebec montreal boston miami gmt-5", priority: 1 },
-    { tz: "America/Halifax", label: "Halifax / Atlantic Canada / Santiago", country: "Canada / Chile", tags: "ast adt nova scotia new brunswick pei gmt-4", priority: 1 },
-    { tz: "America/St_Johns", label: "St. John's (Newfoundland)", country: "Canada", tags: "nst ndt nl gmt-3:30", priority: 1 },
-    { tz: "America/Sao_Paulo", label: "São Paulo / Rio de Janeiro / Buenos Aires", country: "Brazil / Argentina", tags: "brt art brazil argentina gmt-3", priority: 1 },
-    { tz: "America/Noronha", label: "Fernando de Noronha / South Georgia", country: "Brazil / Atlantic", tags: "fnst gmt-2", priority: 1 },
-    { tz: "Atlantic/Azores", label: "Azores / Cape Verde", country: "Portugal / Cabo Verde", tags: "azot cvt gmt-1", priority: 1 },
-    { tz: "Europe/London", label: "London / Dublin / Lisbon (UK & Ireland)", country: "United Kingdom / Portugal", tags: "gmt bst wet uk england scotland ireland gmt+0 gmt0", priority: 1 },
-    { tz: "Europe/Paris", label: "Paris / Berlin / Rome / Madrid (Central Europe)", country: "Europe", tags: "cet cest france germany italy spain amsterdam zurich gmt+1", priority: 1 },
-    { tz: "Europe/Athens", label: "Athens / Helsinki / Cairo / Johannesburg", country: "Europe / Africa", tags: "eet eest sast greece finland egypt south africa gmt+2", priority: 1 },
-    { tz: "Europe/Istanbul", label: "Istanbul / Riyadh / Nairobi / Moscow", country: "Turkey / Middle East", tags: "trt msk ast eat gmt+3", priority: 1 },
-    { tz: "Asia/Dubai", label: "Dubai / Abu Dhabi / Baku", country: "UAE", tags: "gst gulf gmt+4", priority: 1 },
-    { tz: "Asia/Karachi", label: "Karachi / Tashkent / Maldives", country: "Pakistan / Uzbekistan", tags: "pkt uzt gmt+5", priority: 1 },
-    { tz: "Asia/Kolkata", label: "Mumbai / New Delhi / Bengaluru (India)", country: "India", tags: "ist india gmt+5:30", priority: 1 },
-    { tz: "Asia/Dhaka", label: "Dhaka / Almaty", country: "Bangladesh / Kazakhstan", tags: "bdt gmt+6", priority: 1 },
-    { tz: "Asia/Bangkok", label: "Bangkok / Ho Chi Minh City / Jakarta", country: "Thailand / Vietnam / Indonesia", tags: "ict wib gmt+7", priority: 1 },
+    { tz: "America/Vancouver", label: "Vancouver / Seattle / Los Angeles (Pacific)", country: "Canada / USA", tags: "pst pdt bc california gmt-8", priority: 1 },
+    { tz: "America/Edmonton", label: "Calgary / Edmonton / Denver (Mountain)", country: "Canada / USA", tags: "mst mdt alberta gmt-7", priority: 1 },
+    { tz: "America/Winnipeg", label: "Winnipeg / Chicago / Dallas (Central)", country: "Canada / USA", tags: "cst cdt texas illinois gmt-6", priority: 1 },
+    { tz: "America/Toronto", label: "Toronto / Ottawa / New York (Eastern)", country: "Canada / USA", tags: "est edt ontario quebec montreal gmt-5", priority: 1 },
+    { tz: "America/Halifax", label: "Halifax / Atlantic Canada", country: "Canada", tags: "ast adt nova scotia gmt-4", priority: 1 },
+    { tz: "America/Sao_Paulo", label: "São Paulo / Buenos Aires", country: "Brazil / Argentina", tags: "brt art gmt-3", priority: 1 },
+    { tz: "Europe/London", label: "London / Dublin / Lisbon (UK)", country: "United Kingdom", tags: "gmt bst uk england gmt+0", priority: 1 },
+    { tz: "Europe/Paris", label: "Paris / Berlin / Rome / Madrid (CET)", country: "Europe", tags: "cet cest france germany italy spain gmt+1", priority: 1 },
+    { tz: "Europe/Athens", label: "Athens / Helsinki / Cairo", country: "Europe / Africa", tags: "eet gmt+2", priority: 1 },
+    { tz: "Europe/Istanbul", label: "Istanbul / Riyadh / Moscow", country: "Turkey / Middle East", tags: "trt msk gmt+3", priority: 1 },
+    { tz: "Asia/Dubai", label: "Dubai / Abu Dhabi", country: "UAE", tags: "gst gmt+4", priority: 1 },
+    { tz: "Asia/Kolkata", label: "Mumbai / New Delhi (India)", country: "India", tags: "ist india gmt+5:30", priority: 1 },
+    { tz: "Asia/Bangkok", label: "Bangkok / Ho Chi Minh / Jakarta", country: "SE Asia", tags: "ict gmt+7", priority: 1 },
     { tz: "Asia/Hong_Kong", label: "Hong Kong / Macau", country: "Hong Kong", tags: "hkt hk gmt+8", priority: 1 },
-    { tz: "Asia/Taipei", label: "Taipei / Kaohsiung (Taiwan)", country: "Taiwan", tags: "cst taiwan gmt+8", priority: 1 },
-    { tz: "Asia/Shanghai", label: "Beijing / Shanghai / Shenzhen (China)", country: "China", tags: "cst china prc gmt+8", priority: 1 },
-    { tz: "Asia/Singapore", label: "Singapore / Kuala Lumpur / Manila / Perth", country: "Singapore / Malaysia / Philippines", tags: "sgt myt pht awst gmt+8", priority: 1 },
-    { tz: "Asia/Tokyo", label: "Tokyo / Osaka / Kyoto (Japan)", country: "Japan", tags: "jst nippon nihon gmt+9", priority: 1 },
-    { tz: "Asia/Seoul", label: "Seoul / Busan (South Korea)", country: "South Korea", tags: "kst korea gmt+9", priority: 1 },
-    { tz: "Australia/Brisbane", label: "Brisbane (Queensland)", country: "Australia", tags: "aest gmt+10", priority: 1 },
-    { tz: "Australia/Sydney", label: "Sydney / Melbourne / Canberra", country: "Australia", tags: "aest aedt nsw victoria gmt+10 gmt+11", priority: 1 },
-    { tz: "Pacific/Noumea", label: "Nouméa / Solomon Islands", country: "New Caledonia", tags: "nct sbt gmt+11", priority: 1 },
-    { tz: "Pacific/Majuro", label: "Majuro / Tarawa (Marshall Islands)", country: "Marshall Islands", tags: "mht gmt+12", priority: 1 },
-    { tz: "Pacific/Auckland", label: "Auckland / Wellington / Fiji", country: "New Zealand / Fiji", tags: "nzst nzdt nz fjt gmt+12 gmt+13", priority: 1 },
-    { tz: "Pacific/Apia", label: "Apia / Tonga", country: "Samoa / Tonga", tags: "wst tot gmt+13", priority: 1 },
-    { tz: "Pacific/Kiritimati", label: "Kiritimati (Line Islands)", country: "Kiribati", tags: "lint gmt+14", priority: 1 }
+    { tz: "Asia/Taipei", label: "Taipei (Taiwan)", country: "Taiwan", tags: "taiwan gmt+8", priority: 1 },
+    { tz: "Asia/Shanghai", label: "Beijing / Shanghai / Shenzhen", country: "China", tags: "china prc gmt+8", priority: 1 },
+    { tz: "Asia/Singapore", label: "Singapore / Kuala Lumpur / Manila", country: "SE Asia", tags: "sgt myt pht gmt+8", priority: 1 },
+    { tz: "Asia/Tokyo", label: "Tokyo / Osaka (Japan)", country: "Japan", tags: "jst japan gmt+9", priority: 1 },
+    { tz: "Asia/Seoul", label: "Seoul (South Korea)", country: "South Korea", tags: "kst korea gmt+9", priority: 1 },
+    { tz: "Australia/Sydney", label: "Sydney / Melbourne", country: "Australia", tags: "aest aedt australia gmt+10", priority: 1 },
+    { tz: "Pacific/Auckland", label: "Auckland / Wellington", country: "New Zealand", tags: "nzst nzdt nz gmt+12", priority: 1 }
   ];
 
   const ALL_TIMEZONES = (() => {
     const map = new Map();
-    for (const c of CURATED_TIMEZONES) {
-      map.set(c.tz, c);
-    }
+    for (const c of CURATED_TIMEZONES) map.set(c.tz, c);
     try {
       if (typeof Intl.supportedValuesOf === "function") {
         for (const tz of Intl.supportedValuesOf("timeZone")) {
@@ -1562,12 +923,7 @@ DB.whenReady(() => {
             const parts = tz.split("/");
             const city = (parts[parts.length - 1] || tz).replace(/_/g, " ");
             const region = (parts[0] || "").replace(/_/g, " ");
-            map.set(tz, {
-              tz,
-              label: `${city} (${tz})`,
-              country: region,
-              tags: `${city.toLowerCase()} ${region.toLowerCase()} ${tz.toLowerCase()}`
-            });
+            map.set(tz, { tz, label: `${city} (${tz})`, country: region, tags: `${city} ${region} ${tz}`.toLowerCase() });
           }
         }
       }
@@ -1575,53 +931,36 @@ DB.whenReady(() => {
     return [...map.values()];
   })();
 
+  const nowInit = new Date();
   const state = {
-    selectedTz: LOCAL_TZ,
     filter: "all",
     sortBy: "soonest",
     searchQuery: "",
+    calYear: nowInit.getFullYear(),
+    calMonth: nowInit.getMonth(),
+    calSelectedDay: nowInit.getDate(),
     syncInFlight: false
   };
 
-  function isLeapYear(y) {
-    return (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0);
-  }
-
-  function safeDayForYear(year, month, day) {
-    if (month === 2 && day === 29 && !isLeapYear(year)) return 28;
-    return day;
-  }
+  const isLeapYear = y => (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0);
+  const safeDayForYear = (y, m, d) => (m === 2 && d === 29 && !isLeapYear(y)) ? 28 : d;
 
   function getZonedParts(utcMs, timeZone) {
-    let tz = timeZone || LOCAL_TZ;
     try {
       const fmt = new Intl.DateTimeFormat("en-US", {
-        timeZone: tz,
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hourCycle: "h23"
+        timeZone: timeZone || LOCAL_TZ,
+        year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
       });
-      const parts = fmt.formatToParts(new Date(utcMs));
       const out = {};
-      for (const p of parts) {
+      for (const p of fmt.formatToParts(new Date(utcMs))) {
         if (p.type !== "literal") out[p.type] = parseInt(p.value, 10);
       }
       if (out.hour === 24) out.hour = 0;
       return out;
     } catch {
       const d = new Date(utcMs);
-      return {
-        year: d.getFullYear(),
-        month: d.getMonth() + 1,
-        day: d.getDate(),
-        hour: d.getHours(),
-        minute: d.getMinutes(),
-        second: d.getSeconds()
-      };
+      return { year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate(), hour: d.getHours(), minute: d.getMinutes(), second: d.getSeconds() };
     }
   }
 
@@ -1631,8 +970,7 @@ DB.whenReady(() => {
     let guess = targetAsUtc;
     for (let i = 0; i < 3; i++) {
       const p = getZonedParts(guess, timeZone);
-      const actualAsUtc = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
-      const diff = targetAsUtc - actualAsUtc;
+      const diff = targetAsUtc - Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
       if (diff === 0) break;
       guess += diff;
     }
@@ -1641,26 +979,22 @@ DB.whenReady(() => {
 
   function getTzOffsetMinutesAt(utcMs, timeZone) {
     const p = getZonedParts(utcMs, timeZone);
-    const zonedAsUtc = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
-    return Math.round((zonedAsUtc - utcMs) / 60000);
+    return Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - utcMs) / 60000);
   }
 
   function formatUtcOffsetLabel(offsetMins) {
     const sign = offsetMins >= 0 ? "+" : "-";
     const abs = Math.abs(offsetMins);
-    const hh = Math.floor(abs / 60);
-    const mm = abs % 60;
+    const hh = Math.floor(abs / 60), mm = abs % 60;
     return mm ? `GMT${sign}${hh}:${String(mm).padStart(2, "0")}` : `GMT${sign}${hh}`;
   }
 
   function getRelativeHoursText(targetTz, refMs = Date.now()) {
-    const targetOff = getTzOffsetMinutesAt(refMs, targetTz);
-    const localOff = getTzOffsetMinutesAt(refMs, LOCAL_TZ);
-    const diffMins = targetOff - localOff;
+    const diffMins = getTzOffsetMinutesAt(refMs, targetTz) - getTzOffsetMinutesAt(refMs, LOCAL_TZ);
     if (diffMins === 0) return "same";
     const diffHours = diffMins / 60;
     const hStr = Number.isInteger(diffHours) ? String(Math.abs(diffHours)) : Math.abs(diffHours).toFixed(1);
-    return diffMins > 0 ? `${hStr}h ahead of you` : `${hStr}h behind you`;
+    return diffMins > 0 ? `${hStr}h ahead` : `${hStr}h behind`;
   }
 
   function getTzFriendlyMeta(tz) {
@@ -1672,17 +1006,12 @@ DB.whenReady(() => {
   }
 
   function getTzShortCity(tz) {
-    const meta = getTzFriendlyMeta(tz);
-    const first = meta.label.split("(")[0].trim();
-    return first.split("/")[0].trim() || tz;
+    return getTzFriendlyMeta(tz).label.split("(")[0].trim().split("/")[0].trim() || tz;
   }
 
   function formatInTz(utcMs, timeZone, opts = {}) {
-    try {
-      return new Intl.DateTimeFormat("en-US", Object.assign({ timeZone }, opts)).format(new Date(utcMs));
-    } catch {
-      return new Date(utcMs).toLocaleString();
-    }
+    try { return new Intl.DateTimeFormat("en-US", Object.assign({ timeZone }, opts)).format(new Date(utcMs)); }
+    catch { return new Date(utcMs).toLocaleString(); }
   }
 
   function computeBirthdaySchedule(item, nowMs = Date.now()) {
@@ -1693,95 +1022,49 @@ DB.whenReady(() => {
 
     let occYear = friendNow.year;
     let bdayStartUtc = zonedTimeToUtcMs(occYear, m, d, 0, 0, 0, tz);
-    let bdayEndUtc = bdayStartUtc + 24 * 3600 * 1000;
-
+    let bdayEndUtc = bdayStartUtc + 86400000;
     if (nowMs >= bdayEndUtc) {
       occYear += 1;
       bdayStartUtc = zonedTimeToUtcMs(occYear, m, d, 0, 0, 0, tz);
-      bdayEndUtc = bdayStartUtc + 24 * 3600 * 1000;
+      bdayEndUtc = bdayStartUtc + 86400000;
     }
 
-    const reminderUtc = bdayStartUtc - 5 * 60 * 1000;
+    const reminderUtc = bdayStartUtc - 5 * 60000;
     const isBirthdayNowInTheirTz = nowMs >= bdayStartUtc && nowMs < bdayEndUtc;
     const isWithinFiveMinPreAlert = nowMs >= reminderUtc && nowMs < bdayStartUtc;
-    const nextAlertUtc = nowMs < bdayStartUtc
-      ? reminderUtc
-      : zonedTimeToUtcMs(occYear + 1, m, d, 0, 0, 0, tz) - 5 * 60 * 1000;
-
     const msUntilStart = Math.max(0, bdayStartUtc - nowMs);
-    const msUntilReminder = reminderUtc - nowMs;
-
     const turningAge = (item.birthYear && Number(item.birthYear) > 1900 && occYear > Number(item.birthYear))
-      ? (occYear - Number(item.birthYear))
-      : null;
+      ? (occYear - Number(item.birthYear)) : null;
 
     const targetOffMins = getTzOffsetMinutesAt(bdayStartUtc, tz);
-    const localOffMins = getTzOffsetMinutesAt(bdayStartUtc, LOCAL_TZ);
-    const diffHours = (targetOffMins - localOffMins) / 60;
-    const diffLabel = diffHours === 0
-      ? "same"
-      : (diffHours > 0
-        ? `${Number.isInteger(diffHours) ? diffHours : diffHours.toFixed(1)}h ahead`
-        : `${Number.isInteger(Math.abs(diffHours)) ? Math.abs(diffHours) : Math.abs(diffHours).toFixed(1)}h behind`);
+    const diffHours = (targetOffMins - getTzOffsetMinutesAt(bdayStartUtc, LOCAL_TZ)) / 60;
+    const diffLabel = diffHours === 0 ? "same time" : (diffHours > 0
+      ? `${Number.isInteger(diffHours) ? diffHours : diffHours.toFixed(1)}h ahead`
+      : `${Number.isInteger(Math.abs(diffHours)) ? Math.abs(diffHours) : Math.abs(diffHours).toFixed(1)}h behind`);
 
-    return {
-      occYear,
-      bdayStartUtc,
-      bdayEndUtc,
-      reminderUtc,
-      nextAlertUtc,
-      isBirthdayNowInTheirTz,
-      isWithinFiveMinPreAlert,
-      msUntilStart,
-      msUntilReminder,
-      turningAge,
-      targetOffMins,
-      diffLabel
-    };
+    return { occYear, bdayStartUtc, bdayEndUtc, reminderUtc, isBirthdayNowInTheirTz, isWithinFiveMinPreAlert, msUntilStart, turningAge, targetOffMins, diffLabel };
   }
 
   function parseBirthdayDateInput(str) {
     const s = String(str || "").trim();
     if (!s) return null;
-
     const md = s.match(/^(\d{1,2})[.\/\s-](\d{1,2})(?:[.\/\s-](\d{2,4}))?$/);
     if (md) {
-      const month = parseInt(md[1], 10);
-      const day = parseInt(md[2], 10);
+      const month = parseInt(md[1], 10), day = parseInt(md[2], 10);
       let year = null;
-      if (md[3] !== undefined && md[3] !== "") {
+      if (md[3]) {
         year = parseInt(md[3], 10);
-        if (year < 100) {
-          const curYY = new Date().getFullYear() % 100;
-          year = year > curYY ? 1900 + year : 2000 + year;
-        }
+        if (year < 100) year = year > (new Date().getFullYear() % 100) ? 1900 + year : 2000 + year;
       }
       const maxDays = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
       if (month >= 1 && month <= 12 && day >= 1 && day <= maxDays[month - 1]) {
-        return {
-          month,
-          day,
-          year,
-          formatted: year
-            ? `${String(month).padStart(2, "0")}/${String(day).padStart(2, "0")}/${year}`
-            : `${String(month).padStart(2, "0")}/${String(day).padStart(2, "0")}`
-        };
+        return { month, day, year };
       }
     }
-
     const ymd = s.match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})$/);
     if (ymd) {
-      const year = parseInt(ymd[1], 10);
-      const month = parseInt(ymd[2], 10);
-      const day = parseInt(ymd[3], 10);
-      if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
-        return {
-          month,
-          day,
-          year,
-          formatted: `${String(month).padStart(2, "0")}/${String(day).padStart(2, "0")}/${year}`
-        };
-      }
+      const year = parseInt(ymd[1], 10), month = parseInt(ymd[2], 10), day = parseInt(ymd[3], 10);
+      if (month >= 1 && month <= 12 && day >= 1 && day <= 31) return { month, day, year };
     }
     return null;
   }
@@ -1789,10 +1072,7 @@ DB.whenReady(() => {
   async function ensureAccountAccess() {
     if (!DB.isGuest()) return true;
     const ok = await DB.requireAuth();
-    if (ok) {
-      await initDirectFirestoreSync();
-      renderAll();
-    }
+    if (ok) { await initDirectFirestoreSync(); renderAll(); }
     return Boolean(ok);
   }
 
@@ -1800,20 +1080,14 @@ DB.whenReady(() => {
   if (mainEl) {
     mainEl.addEventListener("click", e => {
       if (!DB.isGuest()) return;
-      const interactive = e.target.closest("button, a, input, select, textarea");
-      if (interactive) {
-        e.preventDefault();
-        e.stopPropagation();
-        ensureAccountAccess();
+      if (e.target.closest("button, a, input, select, textarea")) {
+        e.preventDefault(); e.stopPropagation(); ensureAccountAccess();
       }
     }, true);
     mainEl.addEventListener("focusin", e => {
       if (!DB.isGuest()) return;
       const inp = e.target.closest("input, select, textarea");
-      if (inp) {
-        inp.blur();
-        ensureAccountAccess();
-      }
+      if (inp) { inp.blur(); ensureAccountAccess(); }
     }, true);
   }
 
@@ -1823,22 +1097,19 @@ DB.whenReady(() => {
   function getUserDocRef() {
     if (DB.isGuest() || !window.firebase || !firebase.firestore) return null;
     const uid = typeof DB.userId === "function" ? DB.userId() : (DB.user && DB.user.uid);
-    if (!uid) return null;
-    return firebase.firestore().collection("users").doc(uid);
+    return uid ? firebase.firestore().collection("users").doc(uid) : null;
   }
 
   async function initDirectFirestoreSync() {
     const userRef = getUserDocRef();
     if (!userRef || directFirestoreBound) return;
     directFirestoreBound = true;
-
     try {
-      const stateSnap = await userRef.collection("state").doc("birthdays").get().catch(() => null);
-      if (stateSnap && stateSnap.exists && Array.isArray(stateSnap.data()?.items)) {
-        localBdCache = stateSnap.data().items;
+      const snap = await userRef.collection("state").doc("birthdays").get().catch(() => null);
+      if (snap && snap.exists && Array.isArray(snap.data()?.items)) {
+        localBdCache = snap.data().items;
         DB.set(BD_KEY, localBdCache);
       }
-
       userRef.collection("state").doc("birthdays").onSnapshot(docSnap => {
         if (state.syncInFlight) return;
         if (docSnap && docSnap.exists && Array.isArray(docSnap.data()?.items)) {
@@ -1858,14 +1129,10 @@ DB.whenReady(() => {
   }
 
   async function saveBirthdays(list) {
-    if (DB.isGuest()) {
-      await ensureAccountAccess();
-      return;
-    }
+    if (DB.isGuest()) { await ensureAccountAccess(); return; }
     localBdCache = list.slice();
     DB.set(BD_KEY, localBdCache);
     if (typeof DB.flush === "function") DB.flush();
-
     renderAll();
     checkBirthdayAlerts();
 
@@ -1873,8 +1140,7 @@ DB.whenReady(() => {
     if (userRef) {
       state.syncInFlight = true;
       try {
-        const cleanList = JSON.parse(JSON.stringify(localBdCache));
-        await userRef.collection("state").doc("birthdays").set({ items: cleanList, updatedAt: Date.now() }).catch(() => {});
+        await userRef.collection("state").doc("birthdays").set({ items: JSON.parse(JSON.stringify(localBdCache)), updatedAt: Date.now() }).catch(() => {});
       } catch {}
       state.syncInFlight = false;
     }
@@ -1883,23 +1149,20 @@ DB.whenReady(() => {
   let activePopover = null;
   function closeActivePopover() {
     if (!activePopover) return;
-    const { pop, onDocDown, onKey } = activePopover;
+    const { pop, triggerBtn, onDocDown, onKey } = activePopover;
     activePopover = null;
+    if (triggerBtn) triggerBtn.setAttribute("aria-expanded", "false");
     document.removeEventListener("pointerdown", onDocDown, true);
     document.removeEventListener("keydown", onKey, true);
     if (pop && pop.parentNode) pop.remove();
   }
 
   function openAppleCalendarPicker(inputEl, triggerBtn) {
-    if (activePopover && activePopover.kind === "cal" && activePopover.inputEl === inputEl) {
-      closeActivePopover();
-      return;
-    }
+    if (activePopover && activePopover.kind === "cal" && activePopover.inputEl === inputEl) { closeActivePopover(); return; }
     closeActivePopover();
 
     const parsed = parseBirthdayDateInput(inputEl.value);
     const now = new Date();
-    let viewYear = (parsed && parsed.year) ? parsed.year : now.getFullYear();
     let viewMonth = parsed ? parsed.month - 1 : now.getMonth();
     let selMonth = parsed ? parsed.month : (now.getMonth() + 1);
     let selDay = parsed ? parsed.day : now.getDate();
@@ -1908,21 +1171,15 @@ DB.whenReady(() => {
     const pop = document.createElement("div");
     pop.className = "bd-pop bd-cal-pop";
     pop.setAttribute("role", "dialog");
-    pop.setAttribute("aria-label", "Birthday calendar picker");
     document.body.appendChild(pop);
 
     function positionPopover() {
       const wrap = inputEl.closest(".bd-date-input-wrap") || triggerBtn || inputEl;
       const r = wrap.getBoundingClientRect();
-      const popW = 292;
-      const popH = pop.offsetHeight || 340;
-      let left = Math.max(8, Math.min(r.left, window.innerWidth - popW - 8));
-      let top = r.bottom + 6;
-      if (top + popH > window.innerHeight - 10 && r.top - popH - 6 > 8) {
-        top = r.top - popH - 6;
-      }
-      pop.style.left = `${left}px`;
-      pop.style.top = `${top}px`;
+      const popW = 288, popH = pop.offsetHeight || 335;
+      pop.style.left = `${Math.max(8, Math.min(r.left, window.innerWidth - popW - 8))}px`;
+      pop.style.top = (r.bottom + 6 + popH > window.innerHeight - 10 && r.top - popH - 6 > 8)
+        ? `${r.top - popH - 6}px` : `${r.bottom + 6}px`;
     }
 
     function applySelection(m, d, yrStr) {
@@ -1932,62 +1189,36 @@ DB.whenReady(() => {
         ? `${String(m).padStart(2, "0")}/${String(d).padStart(2, "0")}/${yrNum}`
         : `${String(m).padStart(2, "0")}/${String(d).padStart(2, "0")}`;
       inputEl.dispatchEvent(new Event("input", { bubbles: true }));
-      inputEl.dispatchEvent(new Event("change", { bubbles: true }));
     }
 
     function renderCal() {
-      const firstDayWeek = new Date(viewYear, viewMonth, 1).getDay();
-      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
-      const daysInPrev = new Date(viewYear, viewMonth, 0).getDate();
-
+      const refYr = /^\d{4}$/.test(birthYearVal) ? parseInt(birthYearVal, 10) : now.getFullYear();
+      const firstDayWeek = new Date(refYr, viewMonth, 1).getDay();
+      const daysInMonth = new Date(refYr, viewMonth + 1, 0).getDate();
+      const daysInPrev = new Date(refYr, viewMonth, 0).getDate();
       const cells = [];
-      for (let i = firstDayWeek - 1; i >= 0; i--) {
-        const dNum = daysInPrev - i;
-        const pDate = new Date(viewYear, viewMonth - 1, dNum);
-        cells.push({ m: pDate.getMonth() + 1, d: dNum, out: true });
-      }
-      for (let d = 1; d <= daysInMonth; d++) {
-        cells.push({ m: viewMonth + 1, d, out: false });
-      }
-      while (cells.length < 42) {
-        const nextDay = cells.length - (firstDayWeek + daysInMonth) + 1;
-        const nDate = new Date(viewYear, viewMonth + 1, nextDay);
-        cells.push({ m: nDate.getMonth() + 1, d: nextDay, out: true });
-      }
+      for (let i = firstDayWeek - 1; i >= 0; i--) cells.push({ m: ((viewMonth + 11) % 12) + 1, d: daysInPrev - i, out: true });
+      for (let d = 1; d <= daysInMonth; d++) cells.push({ m: viewMonth + 1, d, out: false });
+      while (cells.length < 42) cells.push({ m: ((viewMonth + 1) % 12) + 1, d: cells.length - (firstDayWeek + daysInMonth) + 1, out: true });
 
-      const todayM = now.getMonth() + 1;
-      const todayD = now.getDate();
-
+      const todayM = now.getMonth() + 1, todayD = now.getDate();
       pop.innerHTML = `
         <div class="bd-cal-head">
           <span class="bd-cal-title">${MONTH_NAMES[viewMonth]}</span>
           <div class="bd-cal-nav">
-            <button type="button" class="bd-cal-nav-btn" data-cal-nav="-1" aria-label="Previous month">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
-            </button>
-            <button type="button" class="bd-cal-nav-btn" data-cal-nav="1" aria-label="Next month">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
-            </button>
+            <button type="button" class="bd-cal-nav-btn" data-cal-nav="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+            <button type="button" class="bd-cal-nav-btn" data-cal-nav="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></button>
           </div>
         </div>
-        <div class="bd-cal-weekdays">
-          <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
-        </div>
+        <div class="bd-cal-weekdays"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>
         <div class="bd-cal-grid">
           ${cells.map(c => {
-            const isToday = c.m === todayM && c.d === todayD;
-            const isSel = c.m === selMonth && c.d === selDay && !c.out;
-            const cls = [
-              "bd-cal-day",
-              c.out ? "is-out" : "",
-              isToday ? "is-today" : "",
-              isSel ? "is-selected" : ""
-            ].filter(Boolean).join(" ");
+            const cls = ["bd-cal-day", c.out ? "is-out" : "", (c.m === todayM && c.d === todayD) ? "is-today" : "", (c.m === selMonth && c.d === selDay && !c.out) ? "is-selected" : ""].filter(Boolean).join(" ");
             return `<button type="button" class="${cls}" data-m="${c.m}" data-d="${c.d}">${c.d}</button>`;
           }).join("")}
         </div>
         <div class="bd-cal-year-row">
-          <span>Birth Year (optional):</span>
+          <span>Birth Year (optional)</span>
           <input type="text" class="bd-cal-year-inp" id="bdCalYearInp" placeholder="YYYY" maxlength="4" value="${DB.esc(birthYearVal)}" inputmode="numeric">
         </div>
         <div class="bd-cal-foot">
@@ -1995,269 +1226,244 @@ DB.whenReady(() => {
           <button type="button" class="bd-cal-foot-btn" id="bdCalDoneBtn">Done</button>
         </div>
       `;
-
-      const yrInp = pop.querySelector("#bdCalYearInp");
-      yrInp.oninput = e => {
+      pop.querySelector("#bdCalYearInp").oninput = e => {
         birthYearVal = e.target.value.replace(/[^0-9]/g, "").slice(0, 4);
         e.target.value = birthYearVal;
         applySelection(selMonth, selDay, birthYearVal);
       };
-
       pop.querySelectorAll("[data-cal-nav]").forEach(btn => {
-        btn.onclick = e => {
-          e.stopPropagation();
-          const dir = parseInt(btn.dataset.calNav, 10);
-          viewMonth = (viewMonth + dir + 12) % 12;
-          renderCal();
-        };
+        btn.onclick = e => { e.stopPropagation(); viewMonth = (viewMonth + parseInt(btn.dataset.calNav, 10) + 12) % 12; renderCal(); };
       });
-
       pop.querySelectorAll(".bd-cal-day").forEach(btn => {
-        btn.onclick = e => {
-          e.stopPropagation();
-          selMonth = parseInt(btn.dataset.m, 10);
-          selDay = parseInt(btn.dataset.d, 10);
-          applySelection(selMonth, selDay, birthYearVal);
-          closeActivePopover();
-        };
+        btn.onclick = e => { e.stopPropagation(); selMonth = +btn.dataset.m; selDay = +btn.dataset.d; applySelection(selMonth, selDay, birthYearVal); closeActivePopover(); };
       });
-
-      pop.querySelector("#bdCalTodayBtn").onclick = e => {
-        e.stopPropagation();
-        selMonth = todayM;
-        selDay = todayD;
-        applySelection(selMonth, selDay, birthYearVal);
-        closeActivePopover();
-      };
-
-      pop.querySelector("#bdCalDoneBtn").onclick = e => {
-        e.stopPropagation();
-        applySelection(selMonth, selDay, birthYearVal);
-        closeActivePopover();
-      };
-
+      pop.querySelector("#bdCalTodayBtn").onclick = e => { e.stopPropagation(); selMonth = todayM; selDay = todayD; applySelection(selMonth, selDay, birthYearVal); closeActivePopover(); };
+      pop.querySelector("#bdCalDoneBtn").onclick = e => { e.stopPropagation(); applySelection(selMonth, selDay, birthYearVal); closeActivePopover(); };
       positionPopover();
     }
-
     renderCal();
-
-    const onDocDown = e => {
-      if (!pop.contains(e.target) && e.target !== triggerBtn && !triggerBtn.contains(e.target)) {
-        closeActivePopover();
-      }
-    };
-    const onKey = e => {
-      if (e.key === "Escape") {
-        e.stopPropagation();
-        closeActivePopover();
-      }
-    };
+    const onDocDown = e => { if (!pop.contains(e.target) && e.target !== triggerBtn && !triggerBtn.contains(e.target)) closeActivePopover(); };
+    const onKey = e => { if (e.key === "Escape") { e.stopPropagation(); closeActivePopover(); } };
     document.addEventListener("pointerdown", onDocDown, true);
     document.addEventListener("keydown", onKey, true);
-    activePopover = { kind: "cal", pop, inputEl, onDocDown, onKey };
+    activePopover = { kind: "cal", pop, inputEl, triggerBtn, onDocDown, onKey };
   }
 
   function openAppleTimeZonePicker(triggerBtn, currentTz, onSelectTz) {
-    if (activePopover && activePopover.kind === "tz" && activePopover.triggerBtn === triggerBtn) {
-      closeActivePopover();
-      return;
-    }
+    if (activePopover && activePopover.kind === "tz" && activePopover.triggerBtn === triggerBtn) { closeActivePopover(); return; }
     closeActivePopover();
     triggerBtn.setAttribute("aria-expanded", "true");
 
     const pop = document.createElement("div");
     pop.className = "bd-pop bd-tz-pop";
     pop.setAttribute("role", "dialog");
-    pop.setAttribute("aria-label", "Select time zone");
     pop.innerHTML = `
       <div class="bd-tz-search">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-        <input type="text" id="bdTzSearchInput" placeholder="Search city, country, or GMT offset (e.g. GMT-5, GMT+9, Japan)…" autocomplete="off">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input type="text" id="bdTzSearchInput" placeholder="Search city, country, or GMT…" autocomplete="off">
       </div>
       <div class="bd-tz-list" id="bdTzPopList" role="listbox"></div>
     `;
     document.body.appendChild(pop);
-
     const searchInp = pop.querySelector("#bdTzSearchInput");
     const listEl = pop.querySelector("#bdTzPopList");
 
-    function positionPopover() {
-      const r = triggerBtn.getBoundingClientRect();
-      const popW = Math.min(380, window.innerWidth - 16);
-      const popH = pop.offsetHeight || 320;
-      let left = Math.max(8, Math.min(r.left, window.innerWidth - popW - 8));
-      let top = r.bottom + 6;
-      if (top + popH > window.innerHeight - 10 && r.top - popH - 6 > 8) {
-        top = r.top - popH - 6;
-      }
-      pop.style.left = `${left}px`;
-      pop.style.top = `${top}px`;
-    }
+    const r = triggerBtn.getBoundingClientRect();
+    const popW = Math.min(370, window.innerWidth - 16);
+    pop.style.left = `${Math.max(8, Math.min(r.left, window.innerWidth - popW - 8))}px`;
+    const popH = 310;
+    pop.style.top = (r.bottom + 6 + popH > window.innerHeight - 10 && r.top - popH - 6 > 8) ? `${r.top - popH - 6}px` : `${r.bottom + 6}px`;
 
-    function renderTzList(query = "", autoScrollActive = false) {
+    function renderTzList(query = "", autoScroll = false) {
       const q = query.trim().toLowerCase();
       const nowMs = Date.now();
-      const sourcePool = q
-        ? ALL_TIMEZONES
-        : ALL_TIMEZONES.filter(item => item.priority === 1 || item.tz === currentTz || item.tz === LOCAL_TZ);
-
-      const withOffsets = sourcePool.map(item => {
+      const pool = q ? ALL_TIMEZONES : ALL_TIMEZONES.filter(x => x.priority === 1 || x.tz === currentTz || x.tz === LOCAL_TZ);
+      const list = pool.map(item => {
         const offMins = getTzOffsetMinutesAt(nowMs, item.tz);
-        const offLbl = formatUtcOffsetLabel(offMins);
-        return { item, offMins, offLbl };
-      });
+        return { item, offMins, offLbl: formatUtcOffsetLabel(offMins) };
+      }).sort((a, b) => a.offMins - b.offMins || a.item.label.localeCompare(b.item.label))
+        .filter(({ item, offLbl }) => !q || `${item.label} ${item.country} ${item.tz} ${item.tags || ""} ${offLbl}`.toLowerCase().includes(q))
+        .slice(0, 70);
 
-      withOffsets.sort((a, b) => {
-        if (a.offMins !== b.offMins) return a.offMins - b.offMins;
-        if ((a.item.priority || 0) !== (b.item.priority || 0)) return (b.item.priority || 0) - (a.item.priority || 0);
-        return a.item.label.localeCompare(b.item.label);
-      });
-
-      const filtered = withOffsets.filter(({ item, offLbl }) => {
-        if (!q) return true;
-        const hay = `${item.label} ${item.country} ${item.tz} ${item.tags || ""} ${offLbl} ${offLbl.replace("GMT", "UTC")}`.toLowerCase();
-        return hay.includes(q);
-      }).slice(0, 80);
-
-      if (!filtered.length) {
-        listEl.innerHTML = `<div class="muted" style="text-align:center;padding:1.2rem .5rem;font-size:.78rem;">No matching time zones found.</div>`;
-        return;
-      }
-
-      listEl.innerHTML = filtered.map(({ item, offLbl }) => {
-        const diffTxt = getRelativeHoursText(item.tz, nowMs);
+      if (!list.length) { listEl.innerHTML = `<div class="muted" style="text-align:center;padding:1rem;font-size:.78rem;">No matching time zones.</div>`; return; }
+      listEl.innerHTML = list.map(({ item, offLbl }) => {
         const curTime = formatInTz(nowMs, item.tz, { hour: "numeric", minute: "2-digit" });
         const isSel = item.tz === currentTz;
         return `
           <button type="button" class="bd-tz-item ${isSel ? "active" : ""}" role="option" aria-selected="${isSel}" data-tz="${DB.esc(item.tz)}">
-            <div class="bd-tz-item-left">
-              <b>${DB.esc(item.label)}</b>
-              <span>${DB.esc(item.tz)} · Now ${DB.esc(curTime)}</span>
-            </div>
-            <div class="bd-tz-item-right">
-              <span class="tz-off">${DB.esc(offLbl)}</span>
-              <span class="tz-diff">${DB.esc(diffTxt)}</span>
-            </div>
+            <div class="bd-tz-item-left"><b>${DB.esc(item.label)}</b><span>Now ${DB.esc(curTime)}</span></div>
+            <div class="bd-tz-item-right"><span class="tz-off">${DB.esc(offLbl)}</span><span class="tz-diff">${DB.esc(getRelativeHoursText(item.tz, nowMs))}</span></div>
           </button>
         `;
       }).join("");
-
       listEl.querySelectorAll("[data-tz]").forEach(btn => {
-        btn.onclick = e => {
-          e.stopPropagation();
-          const picked = btn.dataset.tz;
-          triggerBtn.setAttribute("aria-expanded", "false");
-          closeActivePopover();
-          onSelectTz(picked);
-        };
+        btn.onclick = e => { e.stopPropagation(); closeActivePopover(); onSelectTz(btn.dataset.tz); };
       });
-
-      if (autoScrollActive) {
-        const activeBtn = listEl.querySelector(".bd-tz-item.active");
-        if (activeBtn) {
-          setTimeout(() => activeBtn.scrollIntoView({ block: "center" }), 10);
-        }
+      if (autoScroll) {
+        const act = listEl.querySelector(".bd-tz-item.active");
+        if (act) setTimeout(() => act.scrollIntoView({ block: "center" }), 10);
       }
     }
-
     renderTzList("", true);
-    positionPopover();
     setTimeout(() => searchInp.focus(), 30);
-
     searchInp.oninput = () => renderTzList(searchInp.value);
 
-    const onDocDown = e => {
-      if (!pop.contains(e.target) && e.target !== triggerBtn && !triggerBtn.contains(e.target)) {
-        triggerBtn.setAttribute("aria-expanded", "false");
-        closeActivePopover();
-      }
-    };
-    const onKey = e => {
-      if (e.key === "Escape") {
-        e.stopPropagation();
-        triggerBtn.setAttribute("aria-expanded", "false");
-        closeActivePopover();
-      }
-    };
+    const onDocDown = e => { if (!pop.contains(e.target) && e.target !== triggerBtn && !triggerBtn.contains(e.target)) closeActivePopover(); };
+    const onKey = e => { if (e.key === "Escape") { e.stopPropagation(); closeActivePopover(); } };
     document.addEventListener("pointerdown", onDocDown, true);
     document.addEventListener("keydown", onKey, true);
     activePopover = { kind: "tz", pop, triggerBtn, onDocDown, onKey };
   }
 
-  function updateEntryTzUI() {
-    const meta = getTzFriendlyMeta(state.selectedTz);
-    const offMins = getTzOffsetMinutesAt(Date.now(), state.selectedTz);
-    $("bdTzTriggerLbl").textContent = meta.label;
-    $("bdTzTriggerSub").textContent = formatUtcOffsetLabel(offMins);
+  function openBirthdayModal(existing = null, prefillDate = "") {
+    const isEdit = Boolean(existing);
+    let modalTz = isEdit ? (existing.timeZone || LOCAL_TZ) : LOCAL_TZ;
+    const initDate = isEdit
+      ? (existing.birthYear
+          ? `${String(existing.birthMonth).padStart(2, "0")}/${String(existing.birthDay).padStart(2, "0")}/${existing.birthYear}`
+          : `${String(existing.birthMonth).padStart(2, "0")}/${String(existing.birthDay).padStart(2, "0")}`)
+      : (prefillDate || "");
 
-    document.querySelectorAll("#quickTzChips [data-tz]").forEach(chip => {
-      const target = chip.dataset.tz === "local" ? LOCAL_TZ : chip.dataset.tz;
-      chip.classList.toggle("active", target === state.selectedTz);
-    });
+    const tzMeta = getTzFriendlyMeta(modalTz);
+    const tzOff = formatUtcOffsetLabel(getTzOffsetMinutesAt(Date.now(), modalTz));
 
-    updateLiveEntryPreview();
-  }
+    const node = document.createElement("div");
+    node.innerHTML = `
+      <h2>${isEdit ? "Edit Birthday" : "Add Birthday"}</h2>
+      <div class="grid2">
+        <div class="field">
+          <label for="bmName">Person's Name</label>
+          <input id="bmName" type="text" value="${DB.esc(isEdit ? existing.name : "")}" placeholder="e.g. Alex" style="width:100%" maxlength="60">
+        </div>
+        <div class="field">
+          <label for="bmDate">Birthday (MM/DD)</label>
+          <div class="bd-date-input-wrap">
+            <input id="bmDate" type="text" value="${DB.esc(initDate)}" placeholder="MM/DD or MM/DD/YYYY" autocomplete="off" spellcheck="false" style="width:100%">
+            <button type="button" class="bd-cal-btn" id="bmCalBtn" tabindex="-1" aria-label="Open calendar picker">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
 
-  function updateLiveEntryPreview() {
-    const previewEl = $("bdLivePreview");
-    if (!previewEl) return;
-    const rawDate = $("bdDateInput").value.trim();
-    const parsed = parseBirthdayDateInput(rawDate);
-    const nameVal = $("bdNameInput").value.trim() || "Friend";
-    const tzMeta = getTzFriendlyMeta(state.selectedTz);
-    const shortCity = getTzShortCity(state.selectedTz);
+      <div class="field">
+        <label>Their Time Zone</label>
+        <button type="button" class="bd-tz-trigger" id="bmTzBtn" aria-haspopup="listbox" aria-expanded="false">
+          <span class="bd-tz-trigger-main">
+            <span class="bd-tz-trigger-lbl" id="bmTzLbl">${DB.esc(tzMeta.label)}</span>
+            <span class="bd-tz-trigger-sub" id="bmTzSub">${DB.esc(tzOff)}</span>
+          </span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="bd-tz-presets" id="bmTzQuick">
+          <button type="button" class="bd-tz-chip" data-qtz="local">My Time Zone</button>
+          <button type="button" class="bd-tz-chip" data-qtz="Asia/Hong_Kong">Hong Kong</button>
+          <button type="button" class="bd-tz-chip" data-qtz="Asia/Tokyo">Japan</button>
+          <button type="button" class="bd-tz-chip" data-qtz="Europe/London">London</button>
+          <button type="button" class="bd-tz-chip" data-qtz="America/Vancouver">Pacific</button>
+        </div>
+      </div>
 
-    if (!parsed) {
-      const nowOff = formatUtcOffsetLabel(getTzOffsetMinutesAt(Date.now(), state.selectedTz));
-      const relTxt = getRelativeHoursText(state.selectedTz);
-      const theirClock = formatInTz(Date.now(), state.selectedTz, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-      previewEl.innerHTML = `
-        <span>Selected time zone: <b>${DB.esc(tzMeta.label)}</b> (${DB.esc(nowOff)} · ${DB.esc(relTxt)}). Current time there: <b>${DB.esc(theirClock)}</b>.</span>
-        <span class="bd-prev-highlight">Alerts 5m before 12:00 AM their time</span>
-      `;
-      return;
+      <div class="field">
+        <label for="bmNotes">Notes (Optional)</label>
+        <input id="bmNotes" type="text" value="${DB.esc(isEdit ? (existing.notes || "") : "")}" placeholder="Gift idea or wish note…" style="width:100%" maxlength="140">
+      </div>
+
+      <div class="bd-live-preview" id="bmPreview"></div>
+
+      <div class="actions">
+        <button type="button" class="ghost left" id="bmCancel">Cancel</button>
+        <button type="button" class="primary" id="bmSave">${isEdit ? "Save Changes" : "Add Birthday"}</button>
+      </div>
+    `;
+
+    const close = DB.modal(node, () => closeActivePopover());
+    const dateInp = node.querySelector("#bmDate");
+    const nameInp = node.querySelector("#bmName");
+    const previewEl = node.querySelector("#bmPreview");
+
+    function refreshPreview() {
+      const m = getTzFriendlyMeta(modalTz);
+      node.querySelector("#bmTzLbl").textContent = m.label;
+      node.querySelector("#bmTzSub").textContent = formatUtcOffsetLabel(getTzOffsetMinutesAt(Date.now(), modalTz));
+      node.querySelectorAll("#bmTzQuick [data-qtz]").forEach(c => {
+        const t = c.dataset.qtz === "local" ? LOCAL_TZ : c.dataset.qtz;
+        c.classList.toggle("active", t === modalTz);
+      });
+      const parsed = parseBirthdayDateInput(dateInp.value);
+      if (!parsed) {
+        previewEl.innerHTML = `Alerts fire <b>5 minutes before 12:00 AM</b> in <b>${DB.esc(getTzShortCity(modalTz))}</b>.`;
+        return;
+      }
+      const sched = computeBirthdaySchedule({ birthMonth: parsed.month, birthDay: parsed.day, birthYear: parsed.year, timeZone: modalTz });
+      const remStr = formatInTz(sched.reminderUtc, LOCAL_TZ, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+      previewEl.innerHTML = `<b>${DB.esc(nameInp.value.trim() || "Friend")}</b> (${MONTH_SHORT[parsed.month - 1]} ${parsed.day} in ${DB.esc(getTzShortCity(modalTz))}) — Alert in your time: <b>${DB.esc(remStr)}</b>`;
     }
 
-    const sched = computeBirthdaySchedule({
-      birthMonth: parsed.month,
-      birthDay: parsed.day,
-      birthYear: parsed.year,
-      timeZone: state.selectedTz
+    node.querySelector("#bmCalBtn").onclick = e => { e.preventDefault(); e.stopPropagation(); openAppleCalendarPicker(dateInp, node.querySelector("#bmCalBtn")); };
+    node.querySelector("#bmTzBtn").onclick = e => {
+      e.preventDefault(); e.stopPropagation();
+      openAppleTimeZonePicker(node.querySelector("#bmTzBtn"), modalTz, picked => { modalTz = picked; refreshPreview(); });
+    };
+    node.querySelectorAll("#bmTzQuick [data-qtz]").forEach(c => {
+      c.onclick = () => { modalTz = c.dataset.qtz === "local" ? LOCAL_TZ : c.dataset.qtz; refreshPreview(); };
     });
+    nameInp.addEventListener("input", refreshPreview);
+    dateInp.addEventListener("input", refreshPreview);
+    refreshPreview();
 
-    const bdayMonthDay = `${MONTH_SHORT[parsed.month - 1]} ${parsed.day}`;
-    const localMidnightStr = formatInTz(sched.bdayStartUtc, LOCAL_TZ, {
-      weekday: "short",
-      month: "short",
-      day: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-      timeZoneName: "short"
-    });
-    const localReminderStr = formatInTz(sched.reminderUtc, LOCAL_TZ, {
-      weekday: "short",
-      month: "short",
-      day: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-      timeZoneName: "short"
-    });
-    const theirOffStr = formatUtcOffsetLabel(sched.targetOffMins);
+    const doSave = async () => {
+      const newName = nameInp.value.trim();
+      const parsed = parseBirthdayDateInput(dateInp.value);
+      const newNotes = node.querySelector("#bmNotes").value.trim();
+      if (!newName) { nameInp.focus(); return; }
+      if (!parsed) { dateInp.focus(); DB.toast("Invalid Date", "Enter MM/DD or MM/DD/YYYY, or pick from the calendar.", 2600); return; }
 
-    previewEl.innerHTML = `
-      <span>
-        <b>${DB.esc(nameVal)}'s</b> birthday (<b>${DB.esc(bdayMonthDay)}</b>) is at <b>12:00 AM</b> in <b>${DB.esc(shortCity)} (${DB.esc(theirOffStr)})</b>
-        | <b>${DB.esc(localMidnightStr)}</b> in your time zone (${DB.esc(sched.diffLabel)})
-      </span>
-      <span class="bd-prev-highlight">🔔 Alert: ${DB.esc(localReminderStr)}</span>
-    `;
+      const list = loadBirthdays();
+      if (isEdit) {
+        const target = list.find(x => x.id === existing.id);
+        if (target) {
+          target.name = newName;
+          target.birthMonth = parsed.month;
+          target.birthDay = parsed.day;
+          target.birthYear = parsed.year || null;
+          target.timeZone = modalTz;
+          target.notes = newNotes;
+        }
+        await saveBirthdays(list);
+        DB.toast("Birthday Updated", `${newName}'s reminder was saved.`, 2400);
+      } else {
+        list.push({
+          id: DB.uid(),
+          name: newName,
+          birthMonth: parsed.month,
+          birthDay: parsed.day,
+          birthYear: parsed.year || null,
+          timeZone: modalTz,
+          notes: newNotes,
+          notifyEnabled: true,
+          createdAt: Date.now()
+        });
+        await saveBirthdays(list);
+        DB.toast("Birthday Saved", `${newName} (${MONTH_SHORT[parsed.month - 1]} ${parsed.day}) added.`, 2600);
+      }
+      close();
+    };
+
+    node.querySelector("#bmCancel").onclick = close;
+    node.querySelector("#bmSave").onclick = doSave;
+    ["#bmName", "#bmDate", "#bmNotes"].forEach(sel => {
+      const el = node.querySelector(sel);
+      if (el) el.addEventListener("keydown", e => {
+        if ((e.key === "Enter" || e.key === "NumpadEnter") && !e.isComposing) { e.preventDefault(); doSave(); }
+      });
+    });
   }
 
   function checkBirthdayAlerts() {
     if (DB.isGuest()) return;
     const list = loadBirthdays();
     if (!list.length) return;
-
     const nowMs = Date.now();
     const fired = DB.get(FIRED_KEY, {}) || {};
     let dirty = false;
@@ -2267,96 +1473,258 @@ DB.whenReady(() => {
       const sched = computeBirthdaySchedule(item, nowMs);
       const fireKey = `bday|${item.id}|${sched.occYear}`;
       if (fired[fireKey]) continue;
-      if (nowMs >= sched.reminderUtc && nowMs < sched.bdayStartUtc + 55 * 60 * 1000) {
+      if (nowMs >= sched.reminderUtc && nowMs < sched.bdayStartUtc + 55 * 60000) {
         fired[fireKey] = nowMs;
         dirty = true;
-
         const city = getTzShortCity(item.timeZone);
         const dateLbl = `${MONTH_NAMES[item.birthMonth - 1]} ${item.birthDay}`;
-        const localMid = formatInTz(sched.bdayStartUtc, LOCAL_TZ, { hour: "numeric", minute: "2-digit", timeZoneName: "short" });
-        const ageTxt = sched.turningAge ? ` (turning ${sched.turningAge})` : "";
-
         const title = sched.isBirthdayNowInTheirTz
           ? `🎂 It's ${item.name}'s Birthday in ${city}!`
           : `🎂 ${item.name}'s Birthday Starts in 5 Minutes!`;
-        const body = sched.isBirthdayNowInTheirTz
-          ? `It is now ${dateLbl} in ${city}${ageTxt}. Send ${item.name} a happy birthday message!`
-          : `It's 11:55 PM in ${city} — ${item.name}'s birthday (${dateLbl}${ageTxt}) begins at midnight their time (${localMid} your time).`;
-
-        if (typeof DB.fire === "function") {
-          DB.fire(title, body, { tag: fireKey, url: "pages/birthday.html", force: true });
-        } else {
-          DB.toast(title, body, 8000);
-        }
+        const body = `${dateLbl}${sched.turningAge ? ` (turning ${sched.turningAge})` : ""} · ${city}`;
+        if (typeof DB.fire === "function") DB.fire(title, body, { tag: fireKey, url: "pages/birthday.html", force: true });
+        else DB.toast(title, body, 8000);
       }
     }
-
-    if (dirty) {
-      DB.set(FIRED_KEY, fired);
-    }
-  }
-
-  function renderTopStatusAndStats() {
-    const nowMs = Date.now();
-    const localOff = formatUtcOffsetLabel(getTzOffsetMinutesAt(nowMs, LOCAL_TZ));
-    const perm = (DB.notif && typeof DB.notif.perm === "function") ? DB.notif.perm() : "default";
-    const notifOn = Boolean(DB.settings && DB.settings.notifyOn);
-    const dot = $("bdAlertDot");
-    const title = $("bdAlertTitle");
-    const sub = $("bdLocalTzSub");
-    const actionBtn = $("bdAlertActionBtn");
-    const actionLbl = $("bdAlertActionLbl");
-
-    sub.textContent = `Your local time zone: ${LOCAL_TZ} (${localOff})`;
-
-    if (notifOn && perm === "granted") {
-      dot.classList.remove("warn");
-      title.textContent = "Birthday Reminder Alerts Active (System + In-App)";
-      actionLbl.textContent = "Test Browser Alert";
-      actionBtn.classList.remove("primary");
-    } else if (notifOn) {
-      dot.classList.remove("warn");
-      title.textContent = "Birthday Reminder Alerts Active (In-App + Chime)";
-      actionLbl.textContent = "Enable & Test Browser Alert";
-      actionBtn.classList.add("primary");
-    } else {
-      dot.classList.add("warn");
-      title.textContent = "Enable Alerts for Birthday Reminder Notifications";
-      actionLbl.textContent = "Enable & Test Browser Alert";
-      actionBtn.classList.add("primary");
-    }
+    if (dirty) DB.set(FIRED_KEY, fired);
   }
 
   function formatCountdownParts(ms) {
-    const clamped = Math.max(0, ms);
-    const totalSec = Math.floor(clamped / 1000);
-    const days = Math.floor(totalSec / 86400);
-    const hours = Math.floor((totalSec % 86400) / 3600);
-    const mins = Math.floor((totalSec % 3600) / 60);
-    const secs = totalSec % 60;
-    return {
-      days: String(days),
-      hours: String(hours).padStart(2, "0"),
-      mins: String(mins).padStart(2, "0"),
-      secs: String(secs).padStart(2, "0")
+    const totalMins = Math.max(0, Math.floor(ms / 60000));
+    const days = Math.floor(totalMins / 1440);
+    const hours = Math.floor((totalMins % 1440) / 60);
+    const mins = totalMins % 60;
+    return { days: String(days), hours: String(hours).padStart(2, "0"), mins: String(mins).padStart(2, "0") };
+  }
+
+  function renderSummary(list) {
+    const nowMs = Date.now();
+    const enriched = list.map(item => ({ item, sched: computeBirthdaySchedule(item, nowMs) }));
+    enriched.sort((a, b) => {
+      if (a.sched.isBirthdayNowInTheirTz !== b.sched.isBirthdayNowInTheirTz) return a.sched.isBirthdayNowInTheirTz ? -1 : 1;
+      return a.sched.msUntilStart - b.sched.msUntilStart;
+    });
+
+    const next = enriched[0];
+    if (next) {
+      const days = Math.floor(next.sched.msUntilStart / 86400000);
+      $("statNextUp").textContent = next.item.name;
+      $("statNextSub").textContent = next.sched.isBirthdayNowInTheirTz
+        ? "Birthday Today!"
+        : (days === 0 ? "Starts within 24h" : `In ${days} day${days === 1 ? "" : "s"} (${MONTH_SHORT[next.item.birthMonth - 1]} ${next.item.birthDay})`);
+    } else {
+      $("statNextUp").textContent = "—";
+      $("statNextSub").textContent = "Next Birthday";
+    }
+
+    const soon30 = enriched.filter(x => x.sched.isBirthdayNowInTheirTz || x.sched.msUntilStart <= 30 * 86400000).length;
+    $("statSoon30").textContent = String(soon30);
+    $("statTotalBd").textContent = String(list.length);
+    $("statLocalTz").textContent = `${getTzShortCity(LOCAL_TZ)} (${formatUtcOffsetLabel(getTzOffsetMinutesAt(nowMs, LOCAL_TZ))})`;
+
+    const notifBanner = $("bdNotifBanner");
+    const notifOn = Boolean(DB.settings && DB.settings.notifyOn);
+    if (notifBanner) notifBanner.hidden = notifOn || list.length === 0;
+  }
+
+  function renderCalendarView(list) {
+    const container = $("bdCardsContainer");
+    const y = state.calYear, m = state.calMonth;
+    const now = new Date();
+    const firstDow = new Date(y, m, 1).getDay();
+    const daysInMonth = new Date(y, m + 1, 0).getDate();
+    const daysInPrev = new Date(y, m, 0).getDate();
+
+    const byMonthDay = new Map();
+    const monthsWithBd = new Set();
+    for (const item of list) {
+      const k = `${item.birthMonth}-${item.birthDay}`;
+      monthsWithBd.add(item.birthMonth - 1);
+      if (!byMonthDay.has(k)) byMonthDay.set(k, []);
+      byMonthDay.get(k).push(item);
+    }
+
+    const cells = [];
+    for (let i = firstDow - 1; i >= 0; i--) {
+      const pm = (m + 11) % 12;
+      cells.push({ m: pm + 1, d: daysInPrev - i, out: true });
+    }
+    for (let d = 1; d <= daysInMonth; d++) {
+      cells.push({ m: m + 1, d, out: false });
+    }
+    while (cells.length < 42) {
+      const nm = (m + 1) % 12;
+      cells.push({ m: nm + 1, d: cells.length - (firstDow + daysInMonth) + 1, out: true });
+    }
+
+    const selItems = byMonthDay.get(`${m + 1}-${state.calSelectedDay}`) || [];
+    const selLabel = `${MONTH_NAMES[m]} ${state.calSelectedDay}`;
+
+    container.innerHTML = `
+      <div class="bd-cal-view">
+        <div class="bd-cal-vhead">
+          <div class="bd-cal-vhead-l">
+            <h2>${MONTH_NAMES[m]} ${y}</h2>
+            <div class="bd-cal-vnav">
+              <button type="button" class="bd-cal-vnav-btn" id="calPrevM" aria-label="Previous month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+              <button type="button" class="bd-btn" id="calJumpToday" style="height:34px;min-height:34px;padding:0 .75rem;font-size:.76rem;">Today</button>
+              <button type="button" class="bd-cal-vnav-btn" id="calNextM" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></button>
+            </div>
+          </div>
+          <div class="bd-cal-months-strip">
+            ${MONTH_SHORT.map((ms, idx) => `
+              <button type="button" class="bd-cal-mbtn ${idx === m ? "active" : ""} ${monthsWithBd.has(idx) ? "has-bd" : ""}" data-cal-jump="${idx}">${ms}</button>
+            `).join("")}
+          </div>
+        </div>
+
+        <div class="bd-cal-board">
+          <div class="bd-cal-dow"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+          <div class="bd-cal-cells">
+            ${cells.map(c => {
+              const bds = byMonthDay.get(`${c.m}-${c.d}`) || [];
+              const isToday = !c.out && y === now.getFullYear() && m === now.getMonth() && c.d === now.getDate();
+              const isSel = !c.out && c.d === state.calSelectedDay;
+              return `
+                <button type="button" class="bd-cal-cell ${c.out ? "is-out" : ""} ${isToday ? "is-today" : ""} ${isSel ? "is-selected" : ""}" data-cal-day="${c.d}" data-cal-m="${c.m}" data-cal-out="${c.out ? 1 : 0}">
+                  <span class="bd-cal-dnum">${c.d}</span>
+                  ${bds.length ? `<div class="bd-cal-tags">${bds.slice(0, 2).map(b => `<span class="bd-cal-tag">🎂 ${DB.esc(b.name)}</span>`).join("")}${bds.length > 2 ? `<span class="bd-cal-tag">+${bds.length - 2} more</span>` : ""}</div>` : ""}
+                </button>
+              `;
+            }).join("")}
+          </div>
+        </div>
+
+        <div class="bd-cal-detail">
+          <div style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:.5rem;flex-wrap:wrap;">
+            <b style="font-family:var(--display);font-size:.96rem;">${DB.esc(selLabel)} ${selItems.length ? `· ${selItems.length} Birthday${selItems.length === 1 ? "" : "s"}` : ""}</b>
+            <button type="button" class="bd-btn" id="calAddOnDayBtn" style="height:32px;min-height:32px;font-size:.75rem;">+ Add on ${MONTH_SHORT[m]} ${state.calSelectedDay}</button>
+          </div>
+          ${selItems.length ? `
+            <div class="bd-cal-detail-list">
+              ${selItems.map(item => {
+                const sched = computeBirthdaySchedule(item);
+                const alertStr = formatInTz(sched.reminderUtc, LOCAL_TZ, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+                return `
+                  <div class="bd-cal-detail-item">
+                    <div>
+                      <b style="font-family:var(--display);font-size:.95rem;">🎂 ${DB.esc(item.name)}</b>
+                      ${sched.turningAge ? `<span class="bd-age-pill" style="margin-left:.35rem;">Turns ${sched.turningAge}</span>` : ""}
+                      <div class="muted" style="font-size:.75rem;margin-top:.12rem;">${DB.esc(getTzShortCity(item.timeZone))} · Alert ${DB.esc(alertStr)}${item.notes ? ` · ${DB.esc(item.notes)}` : ""}</div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:.35rem;">
+                      <button type="button" class="bd-wish-btn" data-copy-wish="${DB.esc(item.id)}">Copy Wish</button>
+                      <button type="button" class="bd-btn" data-edit-bd="${DB.esc(item.id)}" style="height:32px;min-height:32px;font-size:.74rem;padding:0 .7rem;">Edit</button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          ` : `<span class="muted" style="font-size:.82rem;">No birthdays on ${DB.esc(selLabel)}.</span>`}
+        </div>
+      </div>
+    `;
+
+    $("calPrevM").onclick = () => {
+      const d = new Date(state.calYear, state.calMonth - 1, 1);
+      state.calYear = d.getFullYear(); state.calMonth = d.getMonth(); state.calSelectedDay = 1;
+      renderCalendarView(loadBirthdays());
     };
+    $("calNextM").onclick = () => {
+      const d = new Date(state.calYear, state.calMonth + 1, 1);
+      state.calYear = d.getFullYear(); state.calMonth = d.getMonth(); state.calSelectedDay = 1;
+      renderCalendarView(loadBirthdays());
+    };
+    $("calJumpToday").onclick = () => {
+      const n = new Date();
+      state.calYear = n.getFullYear(); state.calMonth = n.getMonth(); state.calSelectedDay = n.getDate();
+      renderCalendarView(loadBirthdays());
+    };
+    container.querySelectorAll("[data-cal-jump]").forEach(btn => {
+      btn.onclick = () => {
+        state.calMonth = parseInt(btn.dataset.calJump, 10);
+        state.calSelectedDay = 1;
+        renderCalendarView(loadBirthdays());
+      };
+    });
+    container.querySelectorAll(".bd-cal-cell").forEach(cell => {
+      cell.onclick = () => {
+        const cm = parseInt(cell.dataset.calM, 10) - 1;
+        const cd = parseInt(cell.dataset.calDay, 10);
+        if (cell.dataset.calOut === "1") {
+          const dir = (cm === 11 && state.calMonth === 0) ? -1 : ((cm === 0 && state.calMonth === 11) ? 1 : (cm < state.calMonth ? -1 : 1));
+          const nd = new Date(state.calYear, state.calMonth + dir, 1);
+          state.calYear = nd.getFullYear(); state.calMonth = nd.getMonth();
+        }
+        state.calSelectedDay = cd;
+        renderCalendarView(loadBirthdays());
+      };
+    });
+    $("calAddOnDayBtn").onclick = async () => {
+      if (!(await ensureAccountAccess())) return;
+      const prefill = `${String(state.calMonth + 1).padStart(2, "0")}/${String(state.calSelectedDay).padStart(2, "0")}`;
+      openBirthdayModal(null, prefill);
+    };
+    bindCardActionButtons(container);
+  }
+
+  function bindCardActionButtons(container) {
+    container.querySelectorAll("[data-copy-wish]").forEach(btn => {
+      btn.onclick = () => {
+        const item = loadBirthdays().find(x => x.id === btn.dataset.copyWish);
+        if (!item) return;
+        const msg = item.notes && /happy birthday/i.test(item.notes)
+          ? item.notes : `Happy Birthday ${item.name}! 🎂🎉 Wishing you an amazing year ahead!`;
+        navigator.clipboard && navigator.clipboard.writeText(msg);
+        DB.toast("Wish Copied", `"${msg}"`, 2400);
+      };
+    });
+    container.querySelectorAll("[data-toggle-bell]").forEach(btn => {
+      btn.onclick = async () => {
+        const list = loadBirthdays();
+        const target = list.find(x => x.id === btn.dataset.toggleBell);
+        if (!target) return;
+        target.notifyEnabled = target.notifyEnabled === false;
+        await saveBirthdays(list);
+        DB.toast(target.notifyEnabled ? "Alert Enabled" : "Alert Muted", target.name, 2200);
+      };
+    });
+    container.querySelectorAll("[data-edit-bd]").forEach(btn => {
+      btn.onclick = () => {
+        const item = loadBirthdays().find(x => x.id === btn.dataset.editBd);
+        if (item) openBirthdayModal(item);
+      };
+    });
+    container.querySelectorAll("[data-del-bd]").forEach(btn => {
+      bindHoldToDelete(btn, async () => {
+        const list = loadBirthdays();
+        const idx = list.findIndex(x => x.id === btn.dataset.delBd);
+        if (idx === -1) return;
+        const removed = list[idx];
+        list.splice(idx, 1);
+        await saveBirthdays(list);
+        DB.toast("Birthday Removed", `${removed.name} was deleted.`, 2200);
+      }, { isIcon: true, hintMsg: "Press and hold the trash icon to delete this birthday." });
+    });
   }
 
   function renderCards(list) {
     const nowMs = Date.now();
     const enriched = list.map(item => ({ item, sched: computeBirthdaySchedule(item, nowMs) }));
-
     const soonCount = enriched.filter(x => x.sched.isBirthdayNowInTheirTz || x.sched.msUntilStart <= 30 * 86400000).length;
     const todayCount = enriched.filter(x => x.sched.isBirthdayNowInTheirTz || x.sched.msUntilStart <= 86400000).length;
 
-    const pillsEl = $("bdFilterPills");
+    const calSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>`;
     const pillDefs = [
       { id: "all", label: `All Birthdays (${list.length})` },
       { id: "upcoming30", label: `Next 30 Days (${soonCount})` },
-      { id: "today", label: `Today / Within 24h (${todayCount})` }
+      { id: "today", label: `Today (${todayCount})` },
+      { id: "calendar", label: "Calendar", icon: calSvg }
     ];
+
+    const pillsEl = $("bdFilterPills");
     pillsEl.innerHTML = pillDefs.map(p => `
-      <button type="button" class="bd-pill" data-bfilter="${p.id}" aria-pressed="${state.filter === p.id}">${DB.esc(p.label)}</button>
+      <button type="button" class="bd-pill" data-bfilter="${p.id}" aria-pressed="${state.filter === p.id}">${p.icon || ""}${DB.esc(p.label)}</button>
     `).join("");
 
     pillsEl.querySelectorAll("[data-bfilter]").forEach(btn => {
@@ -2367,21 +1735,24 @@ DB.whenReady(() => {
       };
     });
 
-    const sortLabels = {
-      soonest: "Sort: Soonest Alert",
-      name: "Sort: Name (A–Z)",
-      month: "Sort: Calendar Month"
-    };
-    $("bdSortLbl").textContent = sortLabels[state.sortBy] || sortLabels.soonest;
-    const chkSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>`;
+    const isCal = state.filter === "calendar";
+    $("bdSearchWrap").hidden = isCal;
+    $("bdSortDropdown").hidden = isCal;
+
+    if (isCal) {
+      renderCalendarView(list);
+      return;
+    }
+
+    const sortLabels = { soonest: "Soonest", name: "Name (A–Z)", month: "Month" };
+    $("bdSortLbl").textContent = sortLabels[state.sortBy] || "Soonest";
+    const chkSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>`;
     const sortMenu = $("bdSortMenu");
     sortMenu.innerHTML = Object.entries(sortLabels).map(([k, lbl]) => `
       <button type="button" class="bd-sort-opt ${state.sortBy === k ? "active" : ""}" role="option" aria-selected="${state.sortBy === k}" data-sort="${k}">
-        <span>${DB.esc(lbl.replace("Sort: ", ""))}</span>
-        ${state.sortBy === k ? chkSvg : ""}
+        <span>${DB.esc(lbl)}</span>${state.sortBy === k ? chkSvg : ""}
       </button>
     `).join("");
-
     sortMenu.querySelectorAll("[data-sort]").forEach(opt => {
       opt.onclick = e => {
         e.stopPropagation();
@@ -2399,7 +1770,7 @@ DB.whenReady(() => {
       if (state.filter === "today" && !sched.isBirthdayNowInTheirTz && sched.msUntilStart > 86400000) return false;
       if (q) {
         const tzMeta = getTzFriendlyMeta(item.timeZone);
-        const hay = `${item.name} ${tzMeta.label} ${tzMeta.country} ${item.timeZone} ${MONTH_NAMES[item.birthMonth - 1]} ${item.birthDay} ${item.notes || ""}`.toLowerCase();
+        const hay = `${item.name} ${tzMeta.label} ${item.timeZone} ${MONTH_NAMES[item.birthMonth - 1]} ${item.birthDay} ${item.notes || ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -2407,13 +1778,8 @@ DB.whenReady(() => {
 
     filtered.sort((a, b) => {
       if (state.sortBy === "name") return String(a.item.name || "").localeCompare(String(b.item.name || ""));
-      if (state.sortBy === "month") {
-        if (a.item.birthMonth !== b.item.birthMonth) return a.item.birthMonth - b.item.birthMonth;
-        return a.item.birthDay - b.item.birthDay;
-      }
-      if (a.sched.isBirthdayNowInTheirTz !== b.sched.isBirthdayNowInTheirTz) {
-        return a.sched.isBirthdayNowInTheirTz ? -1 : 1;
-      }
+      if (state.sortBy === "month") return (a.item.birthMonth - b.item.birthMonth) || (a.item.birthDay - b.item.birthDay);
+      if (a.sched.isBirthdayNowInTheirTz !== b.sched.isBirthdayNowInTheirTz) return a.sched.isBirthdayNowInTheirTz ? -1 : 1;
       return a.sched.msUntilStart - b.sched.msUntilStart;
     });
 
@@ -2422,22 +1788,15 @@ DB.whenReady(() => {
       const guest = DB.isGuest();
       container.innerHTML = `
         <div class="bd-empty">
-          <div class="bd-empty-ic">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20"/><path d="M7 8v3"/><path d="M12 8v3"/><path d="M17 8v3"/></svg>
-          </div>
-          <h3>${guest ? "Sign In to Track Birthdays" : (list.length ? "No matching birthdays" : "No Birthdays Saved Yet")}</h3>
-          <p class="muted" style="max-width:27rem;font-size:.84rem;">
-            ${guest
-              ? "Sign in to save birthdays and get notified."
-              : (list.length
-                ? "Try switching the filter pill above or clearing your search."
-                : "Add a friend's name, birthday, and time zone above. We'll automatically calculate when midnight happens in their time zone and alert you 5 minutes early.")}
+          <div class="bd-empty-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5" rx="1"/><line x1="12" y1="22" x2="12" y2="7"/></svg></div>
+          <h3>${guest ? "Sign In to Track Birthdays" : (list.length ? "No matching birthdays" : "No Birthdays Yet")}</h3>
+          <p class="muted" style="max-width:25rem;font-size:.84rem;">
+            ${guest ? "Sign in to save birthdays with automatic timezone-aware reminders." : (list.length ? "Try another tab or clear your search." : "Tap Add Birthday to save someone's special day and get reminded 5 minutes early.")}
           </p>
-          ${guest ? `<button type="button" class="bd-btn primary" id="bdEmptySignInBtn" style="margin-top:.35rem;">Sign in to continue</button>` : ""}
+          <button type="button" class="bd-btn primary" id="bdEmptyActBtn" style="margin-top:.3rem;">${guest ? "Sign in to Continue" : "+ Add First Birthday"}</button>
         </div>
       `;
-      const signBtn = $("bdEmptySignInBtn");
-      if (signBtn) signBtn.onclick = () => ensureAccountAccess();
+      $("bdEmptyActBtn").onclick = async () => { if (guest) await ensureAccountAccess(); else openBirthdayModal(null); };
       return;
     }
 
@@ -2448,64 +1807,17 @@ DB.whenReady(() => {
 
     container.innerHTML = `<div class="bd-cards-grid">
       ${filtered.map(({ item, sched }) => {
-        const initials = String(item.name || "?")
-          .trim()
-          .split(/\s+/)
-          .slice(0, 2)
-          .map(w => w.charAt(0).toUpperCase())
-          .join("");
-
-        const dateBadge = item.birthYear
-          ? `${MONTH_SHORT[item.birthMonth - 1]} ${item.birthDay}, ${item.birthYear}`
-          : `${MONTH_SHORT[item.birthMonth - 1]} ${item.birthDay}`;
-
+        const initials = String(item.name || "?").trim().split(/\s+/).slice(0, 2).map(w => w.charAt(0).toUpperCase()).join("");
+        const dateBadge = item.birthYear ? `${MONTH_SHORT[item.birthMonth - 1]} ${item.birthDay}, ${item.birthYear}` : `${MONTH_SHORT[item.birthMonth - 1]} ${item.birthDay}`;
         const tzCity = getTzShortCity(item.timeZone);
-        const tzOffStr = formatUtcOffsetLabel(sched.targetOffMins);
-        const theirClockNow = formatInTz(nowMs, item.timeZone, {
-          weekday: "short",
-          month: "short",
-          day: "numeric",
-          hour: "numeric",
-          minute: "2-digit"
-        });
-        const localMidnightStr = formatInTz(sched.bdayStartUtc, LOCAL_TZ, {
-          weekday: "short",
-          month: "short",
-          day: "numeric",
-          hour: "numeric",
-          minute: "2-digit",
-          timeZoneName: "short"
-        });
-        const localAlertStr = formatInTz(sched.reminderUtc, LOCAL_TZ, {
-          weekday: "short",
-          month: "short",
-          day: "numeric",
-          hour: "numeric",
-          minute: "2-digit",
-          timeZoneName: "short"
-        });
-
+        const localAlertStr = formatInTz(sched.reminderUtc, LOCAL_TZ, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
         const cd = formatCountdownParts(sched.msUntilStart);
-        let statusClass = "";
-        let statusText = "";
-        if (sched.isBirthdayNowInTheirTz) {
-          statusClass = "live";
-          statusText = `🎂 Birthday Now in ${tzCity}!`;
-        } else if (sched.isWithinFiveMinPreAlert) {
-          statusClass = "soon";
-          statusText = `⏰ Starts in < 5m!`;
-        } else if (sched.msUntilStart <= 86400000) {
-          statusClass = "soon";
-          statusText = `Starts in ${cd.hours}h ${cd.mins}m`;
-        } else {
-          statusText = `In ${cd.days}d ${cd.hours}h`;
-        }
 
-        const cardCls = [
-          "bd-card",
-          sched.isBirthdayNowInTheirTz ? "is-today-bday" : "",
-          (!sched.isBirthdayNowInTheirTz && sched.msUntilStart <= 86400000) ? "is-imminent" : ""
-        ].filter(Boolean).join(" ");
+        let statusClass = "", statusText = `In ${cd.days}d`;
+        if (sched.isBirthdayNowInTheirTz) { statusClass = "live"; statusText = "Today!"; }
+        else if (sched.msUntilStart <= 86400000) { statusClass = "soon"; statusText = `${cd.hours}h ${cd.mins}m`; }
+
+        const cardCls = ["bd-card", sched.isBirthdayNowInTheirTz ? "is-today-bday" : "", (!sched.isBirthdayNowInTheirTz && sched.msUntilStart <= 86400000) ? "is-imminent" : ""].filter(Boolean).join(" ");
 
         return `
           <article class="${cardCls}" data-bd-card="${DB.esc(item.id)}">
@@ -2520,58 +1832,32 @@ DB.whenReady(() => {
                   </div>
                 </div>
               </div>
-              <span class="bd-status-badge ${statusClass}" data-cd-badge="${DB.esc(item.id)}">${DB.esc(statusText)}</span>
+              <span class="bd-status-badge ${statusClass}">${DB.esc(statusText)}</span>
             </div>
 
-            <div class="bd-countdown-row" data-cd-grid="${DB.esc(item.id)}">
-              <div class="bd-cd-cell"><b data-cd-d>${cd.days}</b><span>Days</span></div>
-              <div class="bd-cd-cell"><b data-cd-h>${cd.hours}</b><span>Hours</span></div>
-              <div class="bd-cd-cell"><b data-cd-m>${cd.mins}</b><span>Mins</span></div>
-              <div class="bd-cd-cell"><b data-cd-s>${cd.secs}</b><span>Secs</span></div>
-            </div>
+            ${sched.isBirthdayNowInTheirTz ? `
+              <div class="bd-today-banner">🎂 Happy Birthday in ${DB.esc(tzCity)}!</div>
+            ` : `
+              <div class="bd-countdown-row">
+                <div class="bd-cd-cell"><b>${cd.days}</b><span>Days</span></div>
+                <div class="bd-cd-cell"><b>${cd.hours}</b><span>Hours</span></div>
+                <div class="bd-cd-cell"><b>${cd.mins}</b><span>Mins</span></div>
+              </div>
+            `}
 
-            <div class="bd-tz-box">
-              <div class="bd-tz-row">
-                <span class="lbl">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                  Their Time Zone
-                </span>
-                <span class="val">${DB.esc(tzCity)} (${DB.esc(tzOffStr)} · ${DB.esc(sched.diffLabel)})</span>
-              </div>
-              <div class="bd-tz-row">
-                <span class="lbl">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-                  Current Time There
-                </span>
-                <span class="val" data-their-clock="${DB.esc(item.id)}">${DB.esc(theirClockNow)}</span>
-              </div>
-              <div class="bd-tz-row">
-                <span class="lbl">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-                  12:00 AM Their Time
-                </span>
-                <span class="val">${DB.esc(localMidnightStr)}</span>
-              </div>
-              <div class="bd-tz-row alert-row">
-                <span class="lbl">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-                  5-Min Early Alert (Your Time)
-                </span>
-                <span class="val">${item.notifyEnabled === false ? "Muted" : DB.esc(localAlertStr)}</span>
-              </div>
+            <div class="bd-meta-strip">
+              <div class="bd-meta-line"><span>Time Zone</span><b>${DB.esc(tzCity)} (${DB.esc(sched.diffLabel)})</b></div>
+              <div class="bd-meta-line alert"><span>5-Min Alert</span><b>${item.notifyEnabled === false ? "Muted" : DB.esc(localAlertStr)}</b></div>
             </div>
 
             ${item.notes ? `<div class="bd-note-strip">${DB.esc(item.notes)}</div>` : ""}
 
             <div class="bd-card-foot">
-              <button type="button" class="bd-wish-btn" data-copy-wish="${DB.esc(item.id)}" title="Copy a Happy Birthday wish message">
-                ${copySvg}
-                <span>Copy Birthday Wish</span>
-              </button>
+              <button type="button" class="bd-wish-btn" data-copy-wish="${DB.esc(item.id)}">${copySvg}<span>Copy Wish</span></button>
               <div class="bd-card-actions">
-                <button type="button" class="bd-icon-btn ${item.notifyEnabled !== false ? "bell-on" : ""}" data-toggle-bell="${DB.esc(item.id)}" title="${item.notifyEnabled !== false ? "Alert enabled (click to mute)" : "Alert muted (click to enable)"}" aria-label="Toggle alert">${bellSvg}</button>
-                <button type="button" class="bd-icon-btn" data-edit-bd="${DB.esc(item.id)}" title="Edit birthday" aria-label="Edit">${editSvg}</button>
-                <button type="button" class="bd-icon-btn del" data-del-bd="${DB.esc(item.id)}" title="Delete birthday" aria-label="Delete">${delSvg}</button>
+                <button type="button" class="bd-icon-btn ${item.notifyEnabled !== false ? "bell-on" : ""}" data-toggle-bell="${DB.esc(item.id)}" title="${item.notifyEnabled !== false ? "Mute alert" : "Enable alert"}" aria-label="Toggle alert">${bellSvg}</button>
+                <button type="button" class="bd-icon-btn" data-edit-bd="${DB.esc(item.id)}" title="Edit" aria-label="Edit">${editSvg}</button>
+                <button type="button" class="bd-icon-btn del" data-del-bd="${DB.esc(item.id)}" title="Delete" aria-label="Delete">${delSvg}</button>
               </div>
             </div>
           </article>
@@ -2579,350 +1865,31 @@ DB.whenReady(() => {
       }).join("")}
     </div>`;
 
-    container.querySelectorAll("[data-copy-wish]").forEach(btn => {
-      btn.onclick = () => {
-        const item = loadBirthdays().find(x => x.id === btn.dataset.copyWish);
-        if (!item) return;
-        const msg = item.notes && /happy birthday/i.test(item.notes)
-          ? item.notes
-          : `Happy Birthday ${item.name}! 🎂🎉 Wishing you an amazing year ahead!`;
-        navigator.clipboard && navigator.clipboard.writeText(msg);
-        DB.toast("Birthday Wish Copied", `"${msg}" copied to your clipboard.`, 2600);
-      };
-    });
-
-    container.querySelectorAll("[data-toggle-bell]").forEach(btn => {
-      btn.onclick = async () => {
-        const list = loadBirthdays();
-        const target = list.find(x => x.id === btn.dataset.toggleBell);
-        if (!target) return;
-        target.notifyEnabled = target.notifyEnabled === false;
-        await saveBirthdays(list);
-        DB.toast(
-          target.notifyEnabled ? "Alert Enabled" : "Alert Muted",
-          target.notifyEnabled
-            ? `You'll be notified 5 minutes before ${target.name}'s birthday in ${getTzShortCity(target.timeZone)}.`
-            : `Notifications muted for ${target.name}.`,
-          2400
-        );
-      };
-    });
-
-    container.querySelectorAll("[data-edit-bd]").forEach(btn => {
-      btn.onclick = () => {
-        const item = loadBirthdays().find(x => x.id === btn.dataset.editBd);
-        if (item) openEditBirthdayModal(item);
-      };
-    });
-
-    container.querySelectorAll("[data-del-bd]").forEach(btn => {
-      btn.onclick = async () => {
-        const list = loadBirthdays();
-        const idx = list.findIndex(x => x.id === btn.dataset.delBd);
-        if (idx === -1) return;
-        const removed = list[idx];
-        list.splice(idx, 1);
-        await saveBirthdays(list);
-        DB.toast("Birthday Removed", `${removed.name}'s birthday reminder was deleted.`, 2200);
-      };
-    });
-  }
-
-  function tickLiveCountdowns() {
-    if (DB.isGuest()) return;
-    const list = loadBirthdays();
-    if (!list.length) return;
-    const nowMs = Date.now();
-
-    for (const item of list) {
-      const sched = computeBirthdaySchedule(item, nowMs);
-      const grid = document.querySelector(`[data-cd-grid="${CSS.escape(item.id)}"]`);
-      if (grid) {
-        const cd = formatCountdownParts(sched.msUntilStart);
-        const dEl = grid.querySelector("[data-cd-d]");
-        const hEl = grid.querySelector("[data-cd-h]");
-        const mEl = grid.querySelector("[data-cd-m]");
-        const sEl = grid.querySelector("[data-cd-s]");
-        if (dEl) dEl.textContent = cd.days;
-        if (hEl) hEl.textContent = cd.hours;
-        if (mEl) mEl.textContent = cd.mins;
-        if (sEl) sEl.textContent = cd.secs;
-      }
-      const clockEl = document.querySelector(`[data-their-clock="${CSS.escape(item.id)}"]`);
-      if (clockEl) {
-        clockEl.textContent = formatInTz(nowMs, item.timeZone, {
-          weekday: "short",
-          month: "short",
-          day: "numeric",
-          hour: "numeric",
-          minute: "2-digit"
-        });
-      }
-    }
-  }
-
-  function openEditBirthdayModal(item) {
-    let modalTz = item.timeZone || LOCAL_TZ;
-    const dateVal = item.birthYear
-      ? `${String(item.birthMonth).padStart(2, "0")}/${String(item.birthDay).padStart(2, "0")}/${item.birthYear}`
-      : `${String(item.birthMonth).padStart(2, "0")}/${String(item.birthDay).padStart(2, "0")}`;
-
-    const tzMeta = getTzFriendlyMeta(modalTz);
-    const tzOff = formatUtcOffsetLabel(getTzOffsetMinutesAt(Date.now(), modalTz));
-
-    const node = document.createElement("div");
-    node.innerHTML = `
-      <h2>Edit Birthday Reminder</h2>
-      <div class="grid2">
-        <div class="field">
-          <label for="edBdName">Person's Name</label>
-          <input id="edBdName" type="text" value="${DB.esc(item.name || "")}" style="width:100%" maxlength="60">
-        </div>
-        <div class="field">
-          <label for="edBdDate">Birthday (MM/DD or MM/DD/YYYY)</label>
-          <div class="bd-date-input-wrap">
-            <input id="edBdDate" type="text" value="${DB.esc(dateVal)}" placeholder="MM/DD or MM/DD/YYYY" autocomplete="off" spellcheck="false" style="width:100%">
-            <button type="button" class="bd-cal-btn" id="edBdCalBtn" title="Open calendar picker" aria-label="Open calendar picker">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div class="field">
-        <label>Person's Time Zone</label>
-        <div class="bd-tz-select-wrap">
-          <button type="button" class="bd-tz-trigger" id="edBdTzBtn" aria-haspopup="listbox" aria-expanded="false">
-            <span class="bd-tz-trigger-main">
-              <span class="bd-tz-trigger-lbl" id="edBdTzLbl">${DB.esc(tzMeta.label)}</span>
-              <span class="bd-tz-trigger-sub" id="edBdTzSub">${DB.esc(tzOff)}</span>
-            </span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-          </button>
-        </div>
-      </div>
-
-      <div class="field">
-        <label for="edBdNotes">Notes (Optional)</label>
-        <input id="edBdNotes" type="text" value="${DB.esc(item.notes || "")}" placeholder="e.g. gift idea…" style="width:100%" maxlength="140">
-      </div>
-
-      <div class="actions">
-        <button type="button" class="ghost left" id="edBdCancel">Cancel</button>
-        <button type="button" class="primary" id="edBdSave">Save Changes</button>
-      </div>
-    `;
-
-    const close = DB.modal(node, () => closeActivePopover());
-
-    const edDateInp = node.querySelector("#edBdDate");
-    const edCalBtn = node.querySelector("#edBdCalBtn");
-    edCalBtn.onclick = e => {
-      e.preventDefault();
-      e.stopPropagation();
-      openAppleCalendarPicker(edDateInp, edCalBtn);
-    };
-
-    const edTzBtn = node.querySelector("#edBdTzBtn");
-    edTzBtn.onclick = e => {
-      e.preventDefault();
-      e.stopPropagation();
-      openAppleTimeZonePicker(edTzBtn, modalTz, pickedTz => {
-        modalTz = pickedTz;
-        const m = getTzFriendlyMeta(modalTz);
-        const off = formatUtcOffsetLabel(getTzOffsetMinutesAt(Date.now(), modalTz));
-        node.querySelector("#edBdTzLbl").textContent = m.label;
-        node.querySelector("#edBdTzSub").textContent = off;
-      });
-    };
-
-    node.querySelector("#edBdCancel").onclick = close;
-    node.querySelector("#edBdSave").onclick = async () => {
-      const newName = node.querySelector("#edBdName").value.trim();
-      const parsedDate = parseBirthdayDateInput(edDateInp.value);
-      const newNotes = node.querySelector("#edBdNotes").value.trim();
-
-      if (!newName) {
-        node.querySelector("#edBdName").focus();
-        return;
-      }
-      if (!parsedDate) {
-        edDateInp.focus();
-        DB.toast("Invalid Birthday Date", "Please enter MM/DD or MM/DD/YYYY, or use the calendar icon.", 2600);
-        return;
-      }
-
-      const list = loadBirthdays();
-      const target = list.find(x => x.id === item.id);
-      if (target) {
-        target.name = newName;
-        target.birthMonth = parsedDate.month;
-        target.birthDay = parsedDate.day;
-        target.birthYear = parsedDate.year || null;
-        target.timeZone = modalTz;
-        target.notes = newNotes;
-        await saveBirthdays(list);
-        DB.toast("Birthday Updated", `${newName}'s reminder was updated.`, 2400);
-      }
-      close();
-    };
+    bindCardActionButtons(container);
   }
 
   function renderAll() {
     const list = loadBirthdays();
-    renderTopStatusAndStats(list);
-    updateEntryTzUI();
+    renderSummary(list);
     renderCards(list);
   }
 
-  document.querySelectorAll("#quickTzChips [data-tz]").forEach(chip => {
-    chip.onclick = async () => {
-      if (!(await ensureAccountAccess())) return;
-      state.selectedTz = chip.dataset.tz === "local" ? LOCAL_TZ : chip.dataset.tz;
-      updateEntryTzUI();
-    };
-  });
-
-  $("bdDateCalBtn").onclick = async e => {
-    e.preventDefault();
-    e.stopPropagation();
+  $("openAddBdBtn").onclick = async () => {
     if (!(await ensureAccountAccess())) return;
-    openAppleCalendarPicker($("bdDateInput"), $("bdDateCalBtn"));
+    openBirthdayModal(null);
   };
-
-  $("bdTzTriggerBtn").onclick = async e => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (!(await ensureAccountAccess())) return;
-    openAppleTimeZonePicker($("bdTzTriggerBtn"), state.selectedTz, pickedTz => {
-      state.selectedTz = pickedTz;
-      updateEntryTzUI();
-    });
+  $("bdEnableNotifBtn").onclick = async () => {
+    if (DB.notif && typeof DB.notif.enable === "function") await DB.notif.enable();
+    renderSummary(loadBirthdays());
   };
-
-  [$("bdNameInput"), $("bdDateInput")].forEach(inp => {
-    inp.addEventListener("input", updateLiveEntryPreview);
-  });
-
-  async function submitNewBirthday() {
-    if (!(await ensureAccountAccess())) return;
-    const nameVal = $("bdNameInput").value.trim();
-    const rawDate = $("bdDateInput").value.trim();
-    const noteVal = $("bdNoteInput").value.trim();
-
-    if (!nameVal) {
-      $("bdNameInput").focus();
-      return;
-    }
-    const parsed = parseBirthdayDateInput(rawDate);
-    if (!parsed) {
-      $("bdDateInput").focus();
-      DB.toast("Invalid Date", "Please enter the birthday as MM/DD or MM/DD/YYYY.", 2800);
-      return;
-    }
-
-    const newItem = {
-      id: DB.uid(),
-      name: nameVal,
-      birthMonth: parsed.month,
-      birthDay: parsed.day,
-      birthYear: parsed.year || null,
-      timeZone: state.selectedTz || LOCAL_TZ,
-      notes: noteVal,
-      notifyEnabled: true,
-      createdAt: Date.now()
-    };
-
-    const list = loadBirthdays();
-    list.push(newItem);
-
-    $("bdNameInput").value = "";
-    $("bdDateInput").value = "";
-    $("bdNoteInput").value = "";
-    $("bdNameInput").focus();
-
-    await saveBirthdays(list);
-
-    const sched = computeBirthdaySchedule(newItem);
-    const alertStr = formatInTz(sched.reminderUtc, LOCAL_TZ, {
-      month: "short",
-      day: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-      timeZoneName: "short"
-    });
-    DB.toast(
-      "Birthday Reminder Saved",
-      `${nameVal} (${getTzShortCity(newItem.timeZone)}) — you'll be notified on ${alertStr} (5m before midnight their time).`,
-      3800
-    );
-  }
-
-  $("addBdBtn").onclick = submitNewBirthday;
-  [$("bdNameInput"), $("bdDateInput"), $("bdNoteInput")].forEach(inp => {
-    inp.addEventListener("keydown", e => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        submitNewBirthday();
-      }
-    });
-  });
-
-  $("bdAlertActionBtn").onclick = async () => {
-    if (!(await ensureAccountAccess())) return;
-    const perm = (DB.notif && typeof DB.notif.perm === "function") ? DB.notif.perm() : "default";
-    const notifOn = Boolean(DB.settings && DB.settings.notifyOn);
-    if (!notifOn || perm !== "granted") {
-      if (DB.notif && typeof DB.notif.enable === "function") {
-        await DB.notif.enable();
-      }
-    }
-    renderTopStatusAndStats();
-
-    const list = loadBirthdays();
-    const sample = list[0];
-    if (sample) {
-      const sched = computeBirthdaySchedule(sample);
-      const city = getTzShortCity(sample.timeZone);
-      const localMid = formatInTz(sched.bdayStartUtc, LOCAL_TZ, {
-        month: "short",
-        day: "numeric",
-        hour: "numeric",
-        minute: "2-digit",
-        timeZoneName: "short"
-      });
-      const localRem = formatInTz(sched.reminderUtc, LOCAL_TZ, {
-        month: "short",
-        day: "numeric",
-        hour: "numeric",
-        minute: "2-digit",
-        timeZoneName: "short"
-      });
-      DB.fire(
-        `🎂 Test Alert: ${sample.name}'s Birthday in 5 Minutes!`,
-        `In ${city}, ${sample.name}'s birthday starts at 12:00 AM their time (${localMid} your time). Scheduled 5-min reminder: ${localRem}.`,
-        { tag: "test-bday-" + Date.now(), url: "pages/birthday.html", force: true }
-      );
-    } else {
-      DB.fire(
-        "🎂 Birthday Reminder Test",
-        "Your birthday reminder alerts are working!",
-        { tag: "test-bday-" + Date.now(), url: "pages/birthday.html", force: true }
-      );
-    }
-  };
-
   $("bdSearchInput").oninput = e => {
     state.searchQuery = e.target.value.trim();
     renderCards(loadBirthdays());
   };
 
-  const sortDd = $("bdSortDropdown");
-  const sortBtn = $("bdSortBtn");
-  const sortMenu = $("bdSortMenu");
+  const sortDd = $("bdSortDropdown"), sortBtn = $("bdSortBtn"), sortMenu = $("bdSortMenu");
   sortBtn.onclick = async e => {
-    e.preventDefault();
-    e.stopPropagation();
+    e.preventDefault(); e.stopPropagation();
     if (!(await ensureAccountAccess())) return;
     const opening = sortMenu.hidden;
     sortMenu.hidden = !opening;
@@ -2931,53 +1898,69 @@ DB.whenReady(() => {
   };
   document.addEventListener("pointerdown", e => {
     if (!sortMenu.hidden && !sortDd.contains(e.target)) {
-      sortMenu.hidden = true;
-      sortDd.classList.remove("open");
-      sortBtn.setAttribute("aria-expanded", "false");
+      sortMenu.hidden = true; sortDd.classList.remove("open"); sortBtn.setAttribute("aria-expanded", "false");
     }
   }, true);
 
-  (function initEntryDefaults() {
-    const tmrw = new Date(Date.now() + 86400000);
-    const mm = String(tmrw.getMonth() + 1).padStart(2, "0");
-    const dd = String(tmrw.getDate()).padStart(2, "0");
-    $("bdDateInput").value = `${mm}/${dd}`;
-    state.selectedTz = LOCAL_TZ || FALLBACK_EASTERN_TZ;
-  })();
-
   if (typeof DB.onLogin === "function") {
-    DB.onLogin(async () => {
-      await initDirectFirestoreSync();
-      renderAll();
-      checkBirthdayAlerts();
-    });
+    DB.onLogin(async () => { await initDirectFirestoreSync(); renderAll(); checkBirthdayAlerts(); });
   }
-  document.addEventListener("p23notif", () => renderTopStatusAndStats(loadBirthdays()));
-  document.addEventListener("visibilitychange", () => {
+  document.addEventListener("p23notif", () => renderSummary(loadBirthdays()));
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { renderAll(); checkBirthdayAlerts(); } });
+
+  if (typeof DB.checkDue === "function") {
+    const origCheckDue = DB.checkDue.bind(DB);
+    DB.checkDue = function() { origCheckDue(); checkBirthdayAlerts(); };
+  }
+
+  setInterval(() => {
     if (!document.hidden) {
       renderAll();
       checkBirthdayAlerts();
     }
-  });
+  }, 30000);
 
-  if (typeof DB.checkDue === "function") {
-    const origCheckDue = DB.checkDue.bind(DB);
-    DB.checkDue = function() {
-      origCheckDue();
-      checkBirthdayAlerts();
+  (function initHeroTitleHover() {
+    const row = document.querySelector(".bd-hero-row");
+    const titleEl = document.querySelector(".bd-hero-title");
+    if (!row || !titleEl) return;
+    const slots = [...titleEl.querySelectorAll(".bd-letter-slot")];
+    const clearWave = () => {
+      row.classList.remove("is-title-hovered");
+      slots.forEach(s => {
+        s.classList.remove("is-hot", "is-near", "is-far");
+        s.style.removeProperty("--tilt");
+      });
     };
-  }
+    const applyWave = (activeIdx, relX) => {
+      row.classList.add("is-title-hovered");
+      row.style.setProperty("--mx", Math.round(relX * 100) + "%");
+      row.style.setProperty("--halo-dx", Math.round((relX - 0.5) * 56) + "px");
+      slots.forEach((s, i) => {
+        const d = Math.abs(i - activeIdx);
+        s.classList.toggle("is-hot", d === 0);
+        s.classList.toggle("is-near", d === 1);
+        s.classList.toggle("is-far", d === 2);
+        if (d === 0) s.style.setProperty("--tilt", (i % 2 === 0 ? -3.2 : 3.2) + "deg");
+        else if (d === 1) s.style.setProperty("--tilt", (i < activeIdx ? -1.4 : 1.4) + "deg");
+        else s.style.removeProperty("--tilt");
+      });
+    };
+    titleEl.addEventListener("mousemove", e => {
+      const r = titleEl.getBoundingClientRect();
+      const relX = Math.max(0, Math.min(1, (e.clientX - r.left) / (r.width || 1)));
+      let bestIdx = 0, bestDist = Infinity;
+      slots.forEach((s, i) => {
+        const sr = s.getBoundingClientRect();
+        const dist = Math.abs(e.clientX - (sr.left + sr.width / 2));
+        if (dist < bestDist) { bestDist = dist; bestIdx = i; }
+      });
+      applyWave(bestIdx, relX);
+    });
+    titleEl.addEventListener("mouseleave", clearWave);
+  })();
 
-  setInterval(tickLiveCountdowns, 1000);
-  setInterval(() => {
-    checkBirthdayAlerts();
-    renderTopStatusAndStats(loadBirthdays());
-  }, 5000);
-
-  initDirectFirestoreSync().then(() => {
-    renderAll();
-    checkBirthdayAlerts();
-  });
+  initDirectFirestoreSync().then(() => { renderAll(); checkBirthdayAlerts(); });
 });
 </script>
 </body>
