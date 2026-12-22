@@ -1,4 +1,3 @@
-/* Project 23 shared helpers: weather (Open-Meteo, no key needed), countdown rings, daily quote and word */
 (function(){
 "use strict";
 const W = window.P23W = {};
