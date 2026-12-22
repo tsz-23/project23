@@ -625,7 +625,8 @@
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%;
   }
   .gr-ct-stats { display: flex; align-items: baseline; justify-content: space-between; gap: 0.4rem; font-size: 0.74rem; color: var(--muted); width: 100%; }
-  .gr-ct-stats b { font-family: var(--display); font-size: 1.06rem; color: var(--text); font-variant-numeric: tabular-nums; }
+  .gr-ct-stats > div, .gr-ct-stats > span { white-space: nowrap; }
+  .gr-ct-stats b { font-family: var(--display); font-size: 1.04rem; color: var(--text); font-variant-numeric: tabular-nums; }
   .gr-ct-bar { height: 6px; width: 100%; border-radius: 999px; background: color-mix(in srgb, var(--text) 8%, transparent); overflow: hidden; }
   .gr-ct-fill { height: 100%; border-radius: 999px; background: var(--course-clr, var(--accent)); transition: width 0.25s var(--apple-spring); }
 
@@ -997,6 +998,8 @@
     transition: border-color 0.15s, background-color 0.15s;
   }
   .gr-item-row > * { min-width: 0; }
+  .gr-row-top, .gr-row-foot { display: contents; }
+  .gr-add-mob-btn { display: none !important; }
   .gr-item-row:hover { border-color: color-mix(in srgb, var(--accent) 48%, var(--gr-border)); }
   .gr-item-row.is-graded {
     border-color: color-mix(in srgb, var(--gr-green) 42%, var(--gr-border));
@@ -1348,58 +1351,99 @@
   }
 
   @media (max-width: 760px) {
-    .gr-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
-    .gr-kpi-card { padding: 0.78rem 0.88rem; border-radius: 18px; }
-    .gr-ratio-builder { padding: 0.72rem 0.85rem; gap: 0.6rem; }
+    .gr-shell { gap: 0.85rem; }
+    .apple-panel { gap: 0.78rem; }
+    .gr-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.52rem; }
+    .gr-kpi-card { padding: 0.68rem 0.8rem; border-radius: 17px; gap: 0.14rem; }
+    .gr-kpi-val { font-size: 1.24rem; }
+    .gr-kpi-sub { font-size: 0.69rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .gr-sec-ic { width: 32px; height: 32px; border-radius: 10px; }
+    .gr-sec-ic svg { width: 16px; height: 16px; }
+    .gr-title-row h2 { font-size: 0.98rem; }
+    #grCourseRailSub { display: none; }
+    .gr-head-controls {
+      width: 100%;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      gap: 0.36rem;
+      padding-bottom: 1px;
+    }
+    .gr-head-controls::-webkit-scrollbar { display: none; }
+    .gr-head-controls > * { flex: none; }
+    .gr-seg-btn { padding: 0 0.62rem !important; font-size: 0.71rem !important; }
+    .gr-dd-btn.compact { padding: 0 0.58rem !important; font-size: 0.71rem !important; gap: 0.26rem !important; }
+    .gr-btn.subtle { padding: 0 0.64rem !important; font-size: 0.71rem !important; gap: 0.28rem !important; }
+    .gr-add-mob-btn { display: inline-flex !important; height: 32px !important; min-height: 32px !important; padding: 0 0.72rem !important; font-size: 0.72rem !important; }
+    .gr-ct-drag { display: none !important; }
+    .gr-ratio-builder { padding: 0.78rem 0.85rem; gap: 0.6rem; }
+    .gr-ratio-builder.mob-collapsed { display: none !important; }
     .gr-ratio-head { flex-wrap: nowrap; align-items: center; }
     .gr-ratio-toggle-mob { display: inline-flex !important; flex-shrink: 0; }
-    .gr-ratio-builder.mob-collapsed .gr-ratio-grid { display: none !important; }
     .gr-ratio-grid { grid-template-columns: 1fr 1fr; }
     .gr-ratio-grid #grAddBatchBtn { grid-column: 1 / -1; width: 100%; }
-    .gr-filter-bar { flex-direction: column; align-items: stretch; gap: 0.5rem; }
-    .gr-cat-pills { width: 100%; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 0.25rem; }
-    .gr-sort-wrap { width: 100%; justify-content: flex-end; }
+    .gr-filter-bar { flex-direction: row; align-items: center; flex-wrap: nowrap; gap: 0.42rem; }
+    .gr-cat-pills { flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 0; }
+    .gr-cat-pills::-webkit-scrollbar { display: none; }
+    .gr-sort-wrap { width: auto; flex: none; }
+    .gr-items-list { gap: 0.58rem; }
     .gr-item-row {
-      display: grid;
-      grid-template-columns: auto minmax(0, 1fr);
-      grid-template-areas:
-        "badge name"
-        "weight score"
-        "callout actions";
-      align-items: center;
-      gap: 0.52rem 0.5rem;
-      padding: 0.8rem 0.82rem;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.56rem;
+      padding: 0.76rem 0.82rem;
       border-radius: 18px;
     }
-    .gr-item-row .gr-type-badge { grid-area: badge; justify-self: start; }
-    .gr-item-row .gr-name-col { grid-area: name; }
-    .gr-item-row .gr-weight-wrap { grid-area: weight; width: 96px; height: 38px; }
-    .gr-item-row .gr-score-dual { grid-area: score; width: 100%; }
-    .gr-item-row .gr-score-dual .gr-mini-input-wrap,
-    .gr-item-row .gr-score-dual .gr-raw-pair { height: 38px; }
-    .gr-item-row .gr-need-callout { grid-area: callout; align-items: flex-start; }
-    .gr-item-row .gr-row-actions { grid-area: actions; justify-self: end; }
+    .gr-row-top {
+      display: flex;
+      align-items: center;
+      gap: 0.46rem;
+      width: 100%;
+    }
+    .gr-row-top .gr-type-badge { flex: none; }
+    .gr-row-top .gr-name-col { flex: 1 1 auto; min-width: 0; }
+    .gr-row-top .gr-inline-name { padding: 0 0.24rem !important; height: 30px !important; min-height: 30px !important; line-height: 28px !important; font-size: 0.92rem !important; }
+    .gr-row-top .gr-item-tags { padding-left: 0.24rem; }
+    .gr-row-top .gr-weight-wrap { flex: none; width: 78px; height: 32px; padding: 0 0.4rem; }
+    .gr-item-row .gr-score-dual { width: 100%; gap: 0.46rem; }
+    .gr-item-row .gr-score-dual .gr-mini-input-wrap { flex: 1 1 auto; height: 40px; padding: 0 0.62rem; border-radius: 11px; }
+    .gr-item-row .gr-score-dual .gr-raw-pair { width: 114px; height: 40px; padding: 0 0.42rem; border-radius: 11px; justify-content: center; }
+    .gr-item-row .gr-score-dual .gr-raw-pair input { width: 42px !important; }
+    .gr-row-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+      width: 100%;
+      padding-top: 0.1rem;
+    }
+    .gr-row-foot .gr-need-callout { align-items: flex-start; min-width: 0; }
+    .gr-row-foot .gr-row-actions { flex: none; gap: 0.3rem; }
     .gr-part-row { grid-template-columns: 1fr 1fr; }
     .gr-modal-grid, .gr-rule-grid, .gr-export-grid { grid-template-columns: 1fr; }
   }
 
   @media (max-width: 520px) {
-    main { padding: 0.85rem 0.62rem 5.8rem; }
-    .pagetitle { margin: 0.35rem auto 1.05rem; gap: 0.35rem; }
-    .gr-hero-row { gap: 0.62rem; }
+    main { padding: 0.8rem 0.6rem 5.8rem; }
+    .pagetitle { margin: 0.32rem auto 0.95rem; gap: 0.32rem; }
+    .gr-hero-row { gap: 0.58rem; }
     .gr-hero-icon { width: 38px; height: 38px; border-radius: 11px; }
     .gr-hero-icon svg { width: 20px; height: 20px; }
     .pagetitle h1.gr-hero-title { font-size: clamp(1.34rem, 5.8vw, 1.9rem); white-space: nowrap; }
-    .apple-panel { padding: 0.95rem; border-radius: 22px; }
-    .gr-course-tab { flex: 0 0 226px; min-width: 218px; }
-    .gr-course-add-card { flex: 0 0 132px; min-width: 128px; }
+    .apple-panel { padding: 0.88rem; border-radius: 21px; }
+    .gr-course-tab { flex: 0 0 218px; min-width: 210px; padding: 0.78rem 0.86rem !important; gap: 0.42rem !important; }
+    .gr-course-add-card { flex: 0 0 124px; min-width: 120px; min-height: 108px; }
+    .gr-hero-ring-row { padding: 0.85rem; gap: 0.72rem; }
+    .gr-ring-wrap, .gr-ring-wrap svg { width: 88px; height: 88px; }
+    .gr-needed-big { font-size: 1.88rem; }
   }
 
   @media (max-width: 768px), (pointer: coarse) {
     input, select, textarea, .gr-input, .gr-inline-name, .gr-mini-input, .gr-raw-pair input, .gr-goal-num-input { font-size: 16px !important; }
   }
 
-  /* ===== PRESS & HOLD TO DELETE ===== */
   .p23-hold-del {
     position: relative !important;
     overflow: hidden !important;
@@ -1531,7 +1575,7 @@
 
           <button type="button" class="gr-btn subtle" id="grExportShareBtn" title="Export or share your marks">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
-            <span>Export / Share</span>
+            <span>Export</span>
           </button>
         </div>
       </div>
@@ -1674,6 +1718,10 @@
               </button>
             </div>
 
+            <button type="button" class="gr-btn primary gr-add-mob-btn" id="grAddMobHeaderBtn" title="Add syllabus items">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
+              <span id="grAddMobHeaderLbl">Add</span>
+            </button>
             <button type="button" class="gr-btn subtle" id="grRulesBtn" title="Add grading conditions like Final replaces lower Midterm or Drop Lowest">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
               <span id="grRulesBtnLbl">Rules</span>
@@ -3631,14 +3679,16 @@ DB.whenReady(() => {
 
           return `
             <div class="gr-item-row ${hasScore ? (it.isWhatIf ? "is-whatif" : "is-graded") : ""}" data-row-id="${DB.esc(it.id)}">
-              <span class="gr-type-badge ${DB.esc(it.type)}">${DB.esc(meta.short)}</span>
-              <div class="gr-name-col">
-                <input type="text" class="gr-inline-name" data-edit-name="${DB.esc(it.id)}" value="${DB.esc(it.name)}" aria-label="Assessment Name">
-                <div class="gr-item-tags" data-tags-for="${DB.esc(it.id)}"></div>
-              </div>
-              <div class="gr-mini-input-wrap gr-weight-wrap" title="Syllabus Weight (%)">
-                <input type="number" class="gr-mini-input" data-edit-weight="${DB.esc(it.id)}" min="0" max="100" step="0.5" value="${it.weight}" aria-label="Syllabus Weight Percentage">
-                <span class="gr-mini-unit">% wt</span>
+              <div class="gr-row-top">
+                <span class="gr-type-badge ${DB.esc(it.type)}">${DB.esc(meta.short)}</span>
+                <div class="gr-name-col">
+                  <input type="text" class="gr-inline-name" data-edit-name="${DB.esc(it.id)}" value="${DB.esc(it.name)}" aria-label="Assessment Name">
+                  <div class="gr-item-tags" data-tags-for="${DB.esc(it.id)}"></div>
+                </div>
+                <div class="gr-mini-input-wrap gr-weight-wrap" title="Syllabus Weight (%)">
+                  <input type="number" class="gr-mini-input" data-edit-weight="${DB.esc(it.id)}" min="0" max="100" step="0.5" value="${it.weight}" aria-label="Syllabus Weight Percentage">
+                  <span class="gr-mini-unit">% wt</span>
+                </div>
               </div>
               <div class="gr-score-dual">
                 <div class="gr-mini-input-wrap" style="flex:1;" title="${hasParts ? "Calculated from components" : "Enter mark (%)"}">
@@ -3651,13 +3701,15 @@ DB.whenReady(() => {
                   <input type="number" data-raw-total="${DB.esc(it.id)}" placeholder="max" step="0.5" value="${DB.esc(it.rawTotal || "")}" aria-label="Total Points">
                 </div>
               </div>
-              <div class="gr-need-callout" data-callout-for="${DB.esc(it.id)}"></div>
-              <div class="gr-row-actions">
-                <button type="button" class="gr-ic-btn ${hasParts ? "active" : ""}" data-edit-parts="${DB.esc(it.id)}" title="Manage components / sub-marks">
-                  ${partsSvg}${hasParts ? `<span class="gr-ic-dot">${partsCount}</span>` : ""}
-                </button>
-                <button type="button" class="gr-whatif-btn ${it.isWhatIf ? "active" : ""}" data-toggle-whatif="${DB.esc(it.id)}" title="Toggle What-If hypothetical score">What-If</button>
-                <button type="button" class="gr-ic-btn del" data-del-item="${DB.esc(it.id)}" title="Remove item">×</button>
+              <div class="gr-row-foot">
+                <div class="gr-need-callout" data-callout-for="${DB.esc(it.id)}"></div>
+                <div class="gr-row-actions">
+                  <button type="button" class="gr-ic-btn ${hasParts ? "active" : ""}" data-edit-parts="${DB.esc(it.id)}" title="Manage components / sub-marks">
+                    ${partsSvg}${hasParts ? `<span class="gr-ic-dot">${partsCount}</span>` : ""}
+                  </button>
+                  <button type="button" class="gr-whatif-btn ${it.isWhatIf ? "active" : ""}" data-toggle-whatif="${DB.esc(it.id)}" title="Toggle What-If hypothetical score">What-If</button>
+                  <button type="button" class="gr-ic-btn del" data-del-item="${DB.esc(it.id)}" title="Remove item">×</button>
+                </div>
               </div>
             </div>
           `;
@@ -3839,11 +3891,16 @@ DB.whenReady(() => {
     };
   });
 
-  $("grRatioToggleMobBtn").onclick = () => {
+  function toggleMobRatioBuilder() {
     const box = $("grRatioBuilder");
     const isCollapsed = box.classList.toggle("mob-collapsed");
-    $("grRatioToggleMobLbl").textContent = isCollapsed ? "+ Add Items" : "Hide Form";
-  };
+    $("grRatioToggleMobLbl").textContent = isCollapsed ? "+ Add Items" : "Close";
+    const hdrLbl = $("grAddMobHeaderLbl");
+    if (hdrLbl) hdrLbl.textContent = isCollapsed ? "Add" : "Close";
+  }
+  $("grRatioToggleMobBtn").onclick = toggleMobRatioBuilder;
+  const addMobHdrBtn = $("grAddMobHeaderBtn");
+  if (addMobHdrBtn) addMobHdrBtn.onclick = toggleMobRatioBuilder;
 
   $("grGoalInlineInput").oninput = e => {
     const course = getActiveCourse();
