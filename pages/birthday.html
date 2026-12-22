@@ -681,8 +681,19 @@
   @media (max-width: 680px) {
     main { padding: 0.85rem 0.65rem 6.5rem; }
     .apple-panel { padding: 0.95rem; border-radius: 22px; }
-    .bd-summary-grid { gap: 0.5rem; }
-    .bd-stat { padding: 0.72rem 0.78rem; border-radius: 15px; }
+    .bd-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.52rem; }
+    .bd-stat { padding: 0.74rem 0.84rem; border-radius: 16px; }
+    .bd-stat b { white-space: normal; overflow: visible; text-overflow: clip; word-break: break-word; }
+    .bd-stat span { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; }
+    .bd-summary-grid > .bd-stat:first-child {
+      grid-column: 1 / -1;
+      flex-direction: row; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0.25rem 0.75rem;
+      padding: 0.82rem 0.96rem;
+      background: color-mix(in srgb, var(--accent) 8%, var(--bd-elev));
+      border-color: color-mix(in srgb, var(--accent) 26%, var(--bd-border));
+    }
+    .bd-summary-grid > .bd-stat:first-child b { font-size: 1.24rem; }
+    .bd-summary-grid > .bd-stat:first-child span { font-size: 0.74rem; }
     .bd-right-tools { width: 100%; }
     .bd-search-box { flex: 1; width: auto; }
     .bd-cards-grid { grid-template-columns: 1fr; }
