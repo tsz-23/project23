@@ -553,14 +553,15 @@
     font-size: 0.73rem; font-weight: 600; color: var(--muted);
   }
   .fn-scope-right {
-    display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; max-width: 100%;
+    display: flex; align-items: center; gap: 0.45rem; flex-wrap: nowrap; min-width: 0; max-width: 100%;
   }
   .fn-scope-pills {
     position: relative;
     display: inline-flex; align-items: center; padding: 3px; border-radius: 999px;
     background: color-mix(in srgb, var(--text) 6.5%, var(--card-solid));
     border: 1px solid var(--fn-border); gap: 3px;
-    overflow-x: auto; scrollbar-width: none; max-width: 100%;
+    flex: 0 1 auto; min-width: 0;
+    overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; max-width: 100%;
   }
   .fn-scope-pills::-webkit-scrollbar { display: none; }
   .fn-scope-slider {
@@ -693,7 +694,7 @@
   .fn-month-hdr:hover { background: color-mix(in srgb, var(--text) 4.5%, var(--card-solid)); transform: none; }
   .fn-month-hdr:active { transform: none; }
   .fn-month-block.is-collapsed .fn-month-hdr { border-bottom-color: transparent; }
-  .fn-month-hdr-l { display: flex; align-items: center; gap: 0.55rem; min-width: 0; }
+  .fn-month-hdr-l { display: flex; align-items: center; gap: 0.55rem; flex: 1; min-width: 0; }
   .fn-month-chev {
     width: 1.55rem; height: 1.55rem; border-radius: 50%; flex: none;
     background: color-mix(in srgb, var(--text) 7%, transparent);
@@ -703,12 +704,17 @@
   .fn-month-chev svg { width: 13px; height: 13px; }
   .fn-month-block.is-collapsed .fn-month-chev { transform: rotate(-90deg); }
   .fn-month-hdr:hover .fn-month-chev { color: var(--text); background: color-mix(in srgb, var(--text) 12%, transparent); }
-  .fn-month-hdr b { font-family: var(--display); font-size: 1rem; color: var(--text); letter-spacing: -0.015em; }
+  .fn-month-hdr b {
+    font-family: var(--display); font-size: 1rem; color: var(--text); letter-spacing: -0.015em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+  }
   .fn-month-cnt {
+    flex: none; white-space: nowrap;
     font-size: 0.7rem; font-weight: 700; padding: 0.12rem 0.5rem; border-radius: 999px;
     background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--muted);
   }
   .fn-month-sum {
+    flex: none;
     font-family: var(--mono); font-size: 0.86rem; font-weight: 800; color: var(--fin-green);
     font-variant-numeric: tabular-nums; white-space: nowrap;
   }
@@ -845,10 +851,47 @@
     .fn-charts-grid { grid-template-columns: 1fr; }
     .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
+  @media (max-width: 640px) {
+    .fn-scope-bar { gap: 0.55rem; }
+    .fn-scope-right { width: 100%; justify-content: space-between; gap: 0.42rem; flex-wrap: nowrap; }
+    .fn-scope-pills { flex: 1 1 auto; min-width: 0; }
+    .fn-scope-pill { padding: 0.26rem 0.68rem; min-height: 28px; font-size: 0.73rem; }
+    .fn-export-btn { flex: none; height: 34px; min-height: 34px; padding: 0 0.72rem; font-size: 0.74rem; gap: 0.3rem; }
+    .fn-export-btn svg { width: 13px; height: 13px; }
+  }
   @media (max-width: 560px) {
     main { padding: 0.85rem 0.65rem 6.5rem; }
     .apple-panel { padding: 0.95rem; border-radius: 22px; }
-    .stat.fn-sheet-card { grid-column: 1 / -1; }
+    .stats { gap: 0.56rem; }
+    .stat { padding: 0.76rem 0.86rem; border-radius: 16px; gap: 0.16rem; }
+    .stat b { font-size: 1.22rem; }
+    .stat span.muted { font-size: 0.69rem; }
+    .stats > .stat.green {
+      grid-column: 1 / -1;
+      flex-direction: row; align-items: center; justify-content: space-between; gap: 0.65rem;
+      padding: 0.86rem 0.98rem;
+      background: color-mix(in srgb, var(--fin-green) 8%, var(--fn-elev));
+      border-color: color-mix(in srgb, var(--fin-green) 24%, var(--fn-border));
+    }
+    .stats > .stat.green b { font-size: 1.52rem; flex: none; }
+    .stats > .stat.green span.muted { text-align: right; font-size: 0.73rem; white-space: normal; line-height: 1.25; }
+    .stat.fn-sheet-card {
+      grid-column: 1 / -1;
+      flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.55rem;
+      padding: 0.74rem 0.88rem;
+    }
+    .stat.fn-sheet-card .fn-sc-head { flex: 1 1 120px; min-width: 0; }
+    .stat.fn-sheet-card .fn-sc-title { font-size: 0.86rem; gap: 0.38rem; }
+    .stat.fn-sheet-card .fn-sc-sub { font-size: 0.68rem; }
+    .stat.fn-sheet-card .fn-sc-acts { width: auto; flex: none; gap: 0.3rem; }
+    .stat.fn-sheet-card .fn-sc-pill-btn { flex: none; padding: 0 0.68rem; font-size: 0.72rem; }
+    .fn-month-hdr { padding: 0.72rem 0.78rem; gap: 0.45rem; }
+    .fn-month-hdr-l { gap: 0.4rem; }
+    .fn-month-chev { width: 1.38rem; height: 1.38rem; }
+    .fn-month-chev svg { width: 12px; height: 12px; }
+    .fn-month-hdr b { font-size: 0.9rem; }
+    .fn-month-cnt { font-size: 0.66rem; padding: 0.1rem 0.42rem; }
+    .fn-month-sum { font-size: 0.82rem; }
     .fn-entry-grid { grid-template-columns: 1fr; }
     .fn-search-wrap { flex: 1 1 100%; }
     .fn-sheet-table th, .fn-sheet-table td { padding: 0.52rem 0.55rem; font-size: 0.78rem; }
@@ -2987,6 +3030,7 @@ function doPost(e) {
           pillsEl.querySelectorAll("[data-yscope]").forEach(b => {
             b.setAttribute("aria-pressed", String(b.dataset.yscope === state.yearScope));
           });
+          btn.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
           positionScopeSlider(true);
           renderAll();
         };
